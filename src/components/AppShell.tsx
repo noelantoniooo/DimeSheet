@@ -21,6 +21,16 @@ export function AppShell() {
     }
   }, [settings.accent])
 
+  // Light/dark: 'system' follows the OS (no attribute); light/dark force it.
+  useEffect(() => {
+    const root = document.documentElement
+    if (settings.themeMode === 'light' || settings.themeMode === 'dark') {
+      root.setAttribute('data-theme', settings.themeMode)
+    } else {
+      root.removeAttribute('data-theme')
+    }
+  }, [settings.themeMode])
+
   return (
     <div className="min-h-full flex flex-col">
       <header className="sticky top-0 z-10 border-b border-[var(--color-line)] bg-[var(--color-surface)]/90 backdrop-blur">

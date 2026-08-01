@@ -112,8 +112,43 @@ export function Settings() {
         </Field>
       </Card>
 
-      {/* Theme */}
-      <Card title="Theme color">
+      {/* Appearance */}
+      <Card title="Appearance">
+        <div>
+          <div className="mb-1.5 text-xs font-bold text-[var(--color-muted)]">
+            Theme
+          </div>
+          <div className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface2)] p-1">
+            {(
+              [
+                ['system', 'System'],
+                ['light', 'Light'],
+                ['dark', 'Dark'],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => saveSettings({ themeMode: mode })}
+                className={
+                  'rounded-lg px-3 py-2 text-sm font-bold transition ' +
+                  (settings.themeMode === mode
+                    ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-sm'
+                    : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]')
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-xs text-[var(--color-muted)]">
+            “System” follows your device’s light/dark setting.
+          </p>
+        </div>
+
+        <div className="mt-1 text-xs font-bold text-[var(--color-muted)]">
+          Accent colour
+        </div>
         <div className="flex items-center gap-3">
           <input
             type="color"

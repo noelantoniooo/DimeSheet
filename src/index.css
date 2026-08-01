@@ -18,9 +18,10 @@
   --color-line: #e2e5ea;
 }
 
-/* Dark theme token overrides (prefers-color-scheme; explicit toggle can set data-theme). */
+/* Dark palette, shared by system-dark and the manual "dark" override. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  /* follow the OS unless the user explicitly forced light */
+  :root:not([data-theme='light']) {
     --color-bg: #0d0e12;
     --color-surface: #16181f;
     --color-surface2: #1b1e26;
@@ -29,7 +30,26 @@
     --color-line: #262a33;
     --color-court: #c23a54;
     --color-amber: #f2ad2b;
+    color-scheme: dark;
   }
+}
+
+/* Manual override: force dark regardless of the OS setting */
+:root[data-theme='dark'] {
+  --color-bg: #0d0e12;
+  --color-surface: #16181f;
+  --color-surface2: #1b1e26;
+  --color-ink: #eceef2;
+  --color-muted: #9aa2ae;
+  --color-line: #262a33;
+  --color-court: #c23a54;
+  --color-amber: #f2ad2b;
+  color-scheme: dark;
+}
+
+/* Manual override: force light (the :root defaults above are already light) */
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 :root { color-scheme: light dark; }

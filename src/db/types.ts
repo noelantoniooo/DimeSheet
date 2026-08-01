@@ -65,6 +65,7 @@ export interface AppSettings {
   leagueName: string
   logoDataUrl?: string
   accent?: string // custom accent hex; when unset the built-in brand maroon is used
+  themeMode: 'system' | 'light' | 'dark' // light/dark override; 'system' follows the OS
   defaultFoulThreshold: number
   timeoutsPerQuarter: number
   quarters: number

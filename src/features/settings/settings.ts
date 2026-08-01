@@ -8,6 +8,7 @@ export const DEFAULT_ACCENT = '#7a1230'
 export const DEFAULT_SETTINGS: AppSettings = {
   id: 'app',
   leagueName: 'DimeSheet',
+  themeMode: 'system',
   defaultFoulThreshold: 5,
   timeoutsPerQuarter: 2,
   quarters: 4,
