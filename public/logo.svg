@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DimeSheet">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="34%" r="80%">
+      <stop offset="0%" stop-color="#9b2c47"/>
+      <stop offset="55%" stop-color="#7a1230"/>
+      <stop offset="100%" stop-color="#4f0b1f"/>
+    </radialGradient>
+    <radialGradient id="ball" cx="42%" cy="34%" r="75%">
+      <stop offset="0%" stop-color="#f2ad2b"/>
+      <stop offset="100%" stop-color="#d9880a"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- 'dime' arc (assist trajectory) -->
+  <g fill="none" stroke="#f7e8cc" stroke-linecap="round" opacity="0.85">
+    <path d="M 92,250 C 140,120 300,96 372,132" stroke-width="11" stroke-dasharray="2 22"/>
+    <circle cx="92" cy="250" r="12" fill="#f7e8cc" stroke="none"/>
+  </g>
+
+  <!-- Basketball -->
+  <g transform="translate(262 190)">
+    <circle r="104" fill="url(#ball)"/>
+    <g fill="none" stroke="#3a0a17" stroke-width="7" stroke-linecap="round" opacity="0.9">
+      <line x1="0" y1="-104" x2="0" y2="104"/>
+      <line x1="-104" y1="0" x2="104" y2="0"/>
+      <path d="M 0,-104 C -86,-64 -86,64 0,104"/>
+      <path d="M 0,-104 C 86,-64 86,64 0,104"/>
+    </g>
+    <ellipse cx="-36" cy="-42" rx="32" ry="20" fill="#ffffff" opacity="0.18"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="256" y="372" text-anchor="middle" font-family="Arial, 'Segoe UI', Helvetica, sans-serif" font-weight="800" font-size="74" letter-spacing="-1">
+    <tspan fill="#f7e8cc">Dime</tspan><tspan fill="#f2ad2b">Sheet</tspan>
+  </text>
+  <text x="256" y="420" text-anchor="middle" font-family="Arial, 'Segoe UI', sans-serif" font-weight="700" font-size="26" letter-spacing="7" fill="#f7e8cc" opacity="0.65">STATS</text>
+</svg>
