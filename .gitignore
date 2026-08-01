@@ -49,3 +49,6 @@ android/app/src/main/assets/public
 
 # generated icon source (rebuilt from public/logo.svg)
 assets/logo.png
+
+# TypeScript incremental build info
+*.tsbuildinfo
