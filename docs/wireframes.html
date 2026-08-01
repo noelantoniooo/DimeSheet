@@ -1,0 +1,551 @@
+<style>
+  :root {
+    --bg: #f3f4f7;
+    --surface: #ffffff;
+    --surface-2: #f7f8fa;
+    --ink: #14161a;
+    --muted: #5b6270;
+    --faint: #8b93a1;
+    --line: #e2e5ea;
+    --line-strong: #cdd2da;
+    --accent: #7a1230;      /* court leather */
+    --accent-ink: #ffffff;
+    --amber: #e0940a;       /* scoreboard LED */
+    --good: #2e9e5b;
+    --bad: #e5484d;
+    --wire: #eef0f3;        /* wireframe placeholder fill */
+    --wire-line: #d7dbe2;
+    --shadow: 0 1px 2px rgba(16,18,24,.04), 0 6px 20px rgba(16,18,24,.06);
+    --radius: 14px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d0e12;
+      --surface: #16181f;
+      --surface-2: #1b1e26;
+      --ink: #eceef2;
+      --muted: #9aa2ae;
+      --faint: #6b7280;
+      --line: #262a33;
+      --line-strong: #333844;
+      --accent: #c23a54;
+      --amber: #f2ad2b;
+      --good: #35b06a;
+      --bad: #f0575c;
+      --wire: #1c1f27;
+      --wire-line: #2c313b;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f3f4f7; --surface: #fff; --surface-2: #f7f8fa; --ink: #14161a;
+    --muted: #5b6270; --faint: #8b93a1; --line: #e2e5ea; --line-strong: #cdd2da;
+    --accent: #7a1230; --amber: #e0940a; --good: #2e9e5b; --bad: #e5484d;
+    --wire: #eef0f3; --wire-line: #d7dbe2; --shadow: 0 1px 2px rgba(16,18,24,.04), 0 6px 20px rgba(16,18,24,.06);
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d0e12; --surface: #16181f; --surface-2: #1b1e26; --ink: #eceef2;
+    --muted: #9aa2ae; --faint: #6b7280; --line: #262a33; --line-strong: #333844;
+    --accent: #c23a54; --amber: #f2ad2b; --good: #35b06a; --bad: #f0575c;
+    --wire: #1c1f27; --wire-line: #2c313b; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .page {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    padding: 28px 20px 80px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  /* ---------- Scoreboard masthead ---------- */
+  .board {
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 22px 24px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  .board .mark {
+    width: 52px; height: 52px; border-radius: 13px;
+    background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center; font-size: 26px; flex: none;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+  }
+  .board .titles { flex: 1 1 260px; min-width: 220px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin: 0 0 4px;
+  }
+  h1 { font-size: clamp(24px, 3.4vw, 34px); margin: 0; letter-spacing: -.02em; text-wrap: balance; font-weight: 800; }
+  .board .sub { color: var(--muted); font-size: 14px; margin: 6px 0 0; max-width: 52ch; }
+
+  .led {
+    display: flex; gap: 14px; align-items: stretch; flex: none;
+  }
+  .led .cell {
+    background: #101216; border: 1px solid #23262e; border-radius: 11px;
+    padding: 8px 14px; text-align: center; min-width: 74px;
+  }
+  .led .num {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: 30px; font-weight: 700; color: var(--amber); line-height: 1;
+    text-shadow: 0 0 12px rgba(224,148,10,.35);
+  }
+  .led .cap { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: #7d838f; margin-top: 6px; }
+  .led .cell.q .num { color: #e9ebef; text-shadow: none; }
+
+  .theme-btn {
+    margin-left: auto; align-self: flex-start;
+    background: var(--surface); color: var(--muted);
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+    font-family: var(--sans);
+  }
+  .theme-btn:hover { color: var(--ink); border-color: var(--accent); }
+  .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Sections ---------- */
+  section { margin-top: 40px; }
+  .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .sec-head h2 { font-size: 18px; margin: 0; letter-spacing: -.01em; font-weight: 800; }
+  .sec-head .kicker { font-size: 12px; color: var(--faint); }
+  .sec-head::before {
+    content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--accent);
+    display: inline-block; transform: translateY(1px); flex: none;
+  }
+
+  /* chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 999px; padding: 6px 13px; font-size: 12.5px; color: var(--muted);
+    box-shadow: var(--shadow);
+  }
+  .chip b { color: var(--ink); font-weight: 700; }
+
+  /* ---------- Roadmap tracker ---------- */
+  .track { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .phase {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 15px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .phase::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--line-strong); }
+  .phase.done::before { background: var(--good); }
+  .phase.now::before { background: var(--accent); }
+  .phase .pid { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--faint); letter-spacing: .04em; }
+  .phase .pname { font-weight: 700; font-size: 14px; margin: 3px 0 6px; }
+  .phase .pdesc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .status {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .status.s-done { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .status.s-now  { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .status.s-todo { color: var(--faint); background: color-mix(in srgb, var(--faint) 12%, transparent); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ---------- Wireframes ---------- */
+  .frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .frame {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .frame.wide { grid-column: 1 / -1; }
+  .frame-top { display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-bottom: 1px solid var(--line); }
+  .frame-top .n {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--accent-ink);
+    background: var(--accent); border-radius: 6px; padding: 2px 7px; flex: none;
+  }
+  .frame-top .t { font-weight: 700; font-size: 14px; }
+  .frame-top .dev { margin-left: auto; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+  .canvas { padding: 15px; background: var(--surface-2); flex: 1; }
+
+  /* wireframe primitives */
+  .w-row { display: flex; gap: 8px; align-items: center; }
+  .w-col { display: flex; flex-direction: column; gap: 8px; }
+  .w-block { background: var(--wire); border: 1px solid var(--wire-line); border-radius: 8px; }
+  .w-line { height: 9px; border-radius: 5px; background: var(--wire-line); }
+  .w-line.sm { height: 7px; }
+  .w-line.w60 { width: 60%; } .w-line.w40 { width: 40%; } .w-line.w80 { width: 80%; } .w-line.w30 { width: 30%; }
+  .w-btn {
+    background: var(--accent); color: var(--accent-ink); border-radius: 7px;
+    font-size: 11px; font-weight: 700; padding: 7px 11px; text-align: center; border: none;
+  }
+  .w-btn.ghost { background: transparent; color: var(--muted); border: 1px dashed var(--wire-line); }
+  .w-btn.good { background: var(--good); }
+  .w-pill { border: 1px solid var(--wire-line); border-radius: 999px; padding: 5px 10px; font-size: 11px; color: var(--muted); background: var(--surface); }
+  .w-pill.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
+  .w-card { background: var(--surface); border: 1px solid var(--wire-line); border-radius: 9px; padding: 10px; }
+  .w-tabs { display: flex; gap: 6px; }
+  .w-tab { flex: 1; text-align: center; font-size: 11px; font-weight: 700; padding: 7px; border-radius: 7px; color: var(--muted); background: var(--wire); border: 1px solid var(--wire-line); }
+  .w-tab.on { background: var(--surface); color: var(--ink); border-bottom: 2px solid var(--accent); }
+  .cap { font-size: 12px; color: var(--muted); padding: 12px 15px 14px; border-top: 1px dashed var(--line); }
+  .cap b { color: var(--ink); }
+
+  /* player rows */
+  .w-player { display: flex; align-items: center; gap: 9px; background: var(--surface); border: 1px solid var(--wire-line); border-radius: 8px; padding: 8px 10px; }
+  .w-player.sel { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+  .w-jersey { font-family: var(--mono); font-weight: 700; font-size: 12px; color: var(--muted); width: 26px; flex: none; }
+  .w-name { flex: 1; height: 8px; border-radius: 5px; background: var(--wire-line); }
+  .w-check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--wire-line); flex: none; }
+  .w-check.on { background: var(--good); border-color: var(--good); }
+
+  /* live scoreboard strip inside wireframe */
+  .live-board { background: #101216; border: 1px solid #23262e; border-radius: 11px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .live-side { text-align: center; flex: 1; }
+  .live-side .tm { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #8b93a1; }
+  .live-side .sc { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 700; color: var(--amber); text-shadow: 0 0 12px rgba(224,148,10,.35); line-height: 1.1; }
+  .live-mid { text-align: center; flex: none; }
+  .live-mid .q { font-family: var(--mono); font-weight: 700; color: #e9ebef; font-size: 15px; }
+  .live-mid .nxt { font-size: 9px; color: #7d838f; letter-spacing: .08em; }
+  .fouls { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }
+  .fdot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #3a3f49; }
+  .fdot.on { background: var(--amber); border-color: var(--amber); }
+  .fdot.pen { background: var(--bad); border-color: var(--bad); }
+  .flabel { font-size: 9px; color: #7d838f; letter-spacing: .1em; text-transform: uppercase; margin-top: 4px; text-align: center; }
+  .flabel .pen { color: var(--bad); font-weight: 700; }
+
+  .statpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .statpad .s { text-align: center; font-weight: 700; font-size: 12px; padding: 11px 6px; border-radius: 8px; background: var(--surface); border: 1px solid var(--wire-line); color: var(--ink); }
+  .statpad .s.score { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .statpad .s.foul { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--wire-line)); }
+
+  .pbp { font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--surface); border: 1px solid var(--wire-line); border-radius: 8px; padding: 8px 10px; line-height: 1.9; }
+  .pbp .t { color: var(--accent); }
+
+  /* box score table */
+  .w-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .w-table th { text-align: right; font-family: var(--mono); font-size: 10px; color: var(--faint); font-weight: 700; padding: 6px 5px; border-bottom: 1px solid var(--wire-line); }
+  .w-table th.l, .w-table td.l { text-align: left; }
+  .w-table td { padding: 7px 5px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; text-align: right; color: var(--muted); }
+  .w-table td.l { color: var(--ink); font-weight: 600; }
+  .w-table tr.tot td { font-weight: 800; color: var(--ink); border-top: 2px solid var(--wire-line); border-bottom: none; }
+
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .foot { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--faint); font-size: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+  @media (max-width: 560px) {
+    .led { width: 100%; justify-content: space-between; }
+    .theme-btn { position: absolute; top: 16px; right: 16px; margin: 0; }
+    .board { position: relative; }
+  }
+</style>
+
+<div class="page">
+  <div class="wrap">
+
+    <!-- MASTHEAD -->
+    <header class="board">
+      <div class="mark">ðŸ€</div>
+      <div class="titles">
+        <p class="eyebrow">DimeSheet Â· Stats Platform</p>
+        <h1>League Stats App â€” Build Plan &amp; Wireframes</h1>
+        <p class="sub">One React PWA for desktop, phone, and web. Fully offline at the scorer's table, a light local database, and one-tap CSV / PDF export. This page is your live progress tracker.</p>
+      </div>
+      <div class="led" aria-hidden="true">
+        <div class="cell"><div class="num">6</div><div class="cap">Season</div></div>
+        <div class="cell q"><div class="num">Q2</div><div class="cap">Period</div></div>
+        <div class="cell"><div class="num">9</div><div class="cap">Screens</div></div>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button">â— Theme</button>
+    </header>
+
+    <!-- STACK -->
+    <section>
+      <div class="sec-head"><h2>The stack</h2><span class="kicker">all free &amp; open source Â· runs on your Windows laptop</span></div>
+      <div class="chips">
+        <span class="chip"><b>React + Vite + TypeScript</b> â€” the app</span>
+        <span class="chip"><b>Dexie / IndexedDB</b> â€” light local DB</span>
+        <span class="chip"><b>Tailwind CSS</b> â€” mobile-first UI</span>
+        <span class="chip"><b>PapaParse</b> â†’ CSV</span>
+        <span class="chip"><b>jsPDF</b> â†’ PDF</span>
+        <span class="chip"><b>vite-plugin-pwa</b> â€” installable + offline</span>
+        <span class="chip"><b>Capacitor</b> â€” Play Store (later)</span>
+      </div>
+      <p class="note">Data model is <b>event-sourced</b>: every stat tap is one stored event, so the box score, running score, team fouls, play-by-play, and <b>Undo</b> all come from the same data â€” for free.</p>
+    </section>
+
+    <!-- ROADMAP -->
+    <section>
+      <div class="sec-head"><h2>Build roadmap</h2><span class="kicker">I'll flip these to âœ“ as each phase lands</span></div>
+      <div class="track">
+        <div class="phase done">
+          <div class="pid">P0</div><div class="pname">Scaffold</div>
+          <div class="pdesc">Vite React-TS app + Tailwind + Dexie + PWA, running on localhost. Verified: create a season, it persists offline.</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase done">
+          <div class="pid">P1</div><div class="pname">Data layer</div>
+          <div class="pdesc">Derived stat selectors (box score, team score, fouls/bonus, efficiency, leaders, play-by-play). 7 unit tests passing.</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase done">
+          <div class="pid">P2</div><div class="pname">Season Â· Teams Â· Players</div>
+          <div class="pdesc">Create a season, add teams, add players (Surname / First / Jersey #). Edit &amp; delete. Verified in the running app.</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase done">
+          <div class="pid">P3</div><div class="pname">Game setup</div>
+          <div class="pdesc">Pick team vs team, choose the players active for today (absentees unchecked). Verified in the running app.</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase done">
+          <div class="pid">P4</div><div class="pname">Live Stat screen</div>
+          <div class="pdesc">Tap-to-stat, auto-score, quarter control, team fouls + BONUS (resets per period), Undo, play-by-play, Finish â†’ box score. All verified.</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase done">
+          <div class="pid">P5</div><div class="pname">Finish + Export</div>
+          <div class="pdesc">Finished games are locked records. CSV &amp; PDF export both verified (real files generated).</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase done">
+          <div class="pid">P6</div><div class="pname">Leaders / MVP ladder</div>
+          <div class="pdesc">MVP ladder + PTS / REB / AST / STL / BLK / 3PT leaders across finished games. Verified.</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase done">
+          <div class="pid">P7a</div><div class="pname">Settings + theming</div>
+          <div class="pdesc">Config page: logo upload, live theme color (PUP maroon default), default rules. Timeouts-per-quarter tracker + locked finished games. Verified.</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase done">
+          <div class="pid">P7b</div><div class="pname">Backup / Restore</div>
+          <div class="pdesc">One-file JSON export + restore (move a whole league between devices) with durable-storage request. Verified via round-trip. Timeouts now show in play-by-play; optional substitutions mode (5 on court + Sub).</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase done">
+          <div class="pid">P7c</div><div class="pname">Bulk import Â· undo-delete</div>
+          <div class="pdesc">CSV template + bulk-add teams/members (dedup + summary). "Undo" toast after âœ• restores the exact entry in its original play-by-play position. Both verified.</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase done">
+          <div class="pid">P7d</div><div class="pname">PWA install polish</div>
+          <div class="pdesc">Maroon basketball app icons (192/512/maskable/apple/favicon), manifest wired, service worker precaches 24 files. Verified installable offline.</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase done">
+          <div class="pid">P8</div><div class="pname">Native builds: EXE + APK</div>
+          <div class="pdesc">Windows desktop app (Electron, portable .exe zip) and Android app (Capacitor, 4.1 MB debug .apk) both built &amp; verified. Same React code, HashRouter, relative asset paths.</div>
+          <span class="status s-done"><span class="dot"></span>âœ“ Done</span>
+        </div>
+        <div class="phase now">
+          <div class="pid">P9</div><div class="pname">Store-ready polish</div>
+          <div class="pdesc">Brand the Android app icon/splash (basketball); signed release .aab for Google Play; optional one-file desktop installer. Optional cloud sync.</div>
+          <span class="status s-now"><span class="dot"></span>Up next</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIREFRAMES -->
+    <section>
+      <div class="sec-head"><h2>Wireframes</h2><span class="kicker">9 screens Â· grey blocks are placeholders, not final visuals</span></div>
+      <div class="frames">
+
+        <!-- 1 Season picker -->
+        <div class="frame">
+          <div class="frame-top"><span class="n">1</span><span class="t">Home Â· Season picker</span><span class="dev">Mobile</span></div>
+          <div class="canvas">
+            <div class="w-col">
+              <div class="w-row" style="justify-content:space-between"><div class="w-line w40"></div><div class="w-btn">+ New Season</div></div>
+              <div class="w-card w-row" style="justify-content:space-between"><div class="w-col" style="flex:1;gap:6px"><div class="w-line w60"></div><div class="w-line sm w30"></div></div><div class="w-pill on">Open</div></div>
+              <div class="w-card w-row" style="justify-content:space-between"><div class="w-col" style="flex:1;gap:6px"><div class="w-line w80"></div><div class="w-line sm w30"></div></div><div class="w-pill">Open</div></div>
+              <div class="w-card w-row" style="justify-content:space-between"><div class="w-col" style="flex:1;gap:6px"><div class="w-line w60"></div><div class="w-line sm w30"></div></div><div class="w-pill">Open</div></div>
+            </div>
+          </div>
+          <div class="cap">Pick or create a season â€” e.g. <b>DimeSheet Season 6</b>.</div>
+        </div>
+
+        <!-- 2 Dashboard -->
+        <div class="frame">
+          <div class="frame-top"><span class="n">2</span><span class="t">Season dashboard</span><span class="dev">Mobile</span></div>
+          <div class="canvas">
+            <div class="w-col">
+              <div class="w-line w60"></div>
+              <div class="w-tabs"><div class="w-tab on">Teams</div><div class="w-tab">Games</div><div class="w-tab">Leaders</div></div>
+              <div class="w-card"><div class="w-row" style="justify-content:space-between"><div class="w-line w40"></div><div class="w-pill">6 teams</div></div></div>
+              <div class="w-row" style="gap:8px"><div class="w-card" style="flex:1"><div class="w-line sm"></div></div><div class="w-card" style="flex:1"><div class="w-line sm"></div></div></div>
+              <div class="w-btn ghost">âš™ Backup &amp; Restore</div>
+            </div>
+          </div>
+          <div class="cap">Tabs: <b>Teams Â· Games Â· Leaders</b>. Backup lives in settings.</div>
+        </div>
+
+        <!-- 3 Team detail -->
+        <div class="frame">
+          <div class="frame-top"><span class="n">3</span><span class="t">Team Â· Players</span><span class="dev">Mobile</span></div>
+          <div class="canvas">
+            <div class="w-col">
+              <div class="w-row" style="justify-content:space-between"><div class="w-line w40"></div><div class="w-btn">+ Player</div></div>
+              <div class="w-player"><span class="w-jersey">#7</span><span class="w-name"></span></div>
+              <div class="w-player"><span class="w-jersey">#23</span><span class="w-name"></span></div>
+              <div class="w-player"><span class="w-jersey">#11</span><span class="w-name"></span></div>
+              <div class="w-player"><span class="w-jersey">#4</span><span class="w-name"></span></div>
+            </div>
+          </div>
+          <div class="cap">Each team holds its roster. Tap a player to edit.</div>
+        </div>
+
+        <!-- 4 Player form -->
+        <div class="frame">
+          <div class="frame-top"><span class="n">4</span><span class="t">Player form</span><span class="dev">Mobile</span></div>
+          <div class="canvas">
+            <div class="w-col">
+              <div class="w-col" style="gap:4px"><div class="w-line sm w30"></div><div class="w-block" style="height:34px"></div></div>
+              <div class="w-col" style="gap:4px"><div class="w-line sm w30"></div><div class="w-block" style="height:34px"></div></div>
+              <div class="w-col" style="gap:4px"><div class="w-line sm w30"></div><div class="w-block" style="height:34px;width:40%"></div></div>
+              <div class="w-row" style="gap:8px;margin-top:4px"><div class="w-btn good" style="flex:1">Save</div><div class="w-btn ghost" style="flex:1">Cancel</div></div>
+            </div>
+          </div>
+          <div class="cap"><b>Surname Â· First name Â· Jersey #</b>. Kept deliberately simple.</div>
+        </div>
+
+        <!-- 5 Game setup -->
+        <div class="frame">
+          <div class="frame-top"><span class="n">5</span><span class="t">New game Â· matchup &amp; roster</span><span class="dev">Mobile</span></div>
+          <div class="canvas">
+            <div class="w-col">
+              <div class="w-row" style="gap:8px"><div class="w-card" style="flex:1;text-align:center"><div class="w-line sm" style="margin:auto;width:70%"></div></div><div class="w-pill">vs</div><div class="w-card" style="flex:1;text-align:center"><div class="w-line sm" style="margin:auto;width:70%"></div></div></div>
+              <div class="w-line sm w40"></div>
+              <div class="w-player sel"><span class="w-jersey">#7</span><span class="w-name"></span><span class="w-check on">âœ“</span></div>
+              <div class="w-player sel"><span class="w-jersey">#23</span><span class="w-name"></span><span class="w-check on">âœ“</span></div>
+              <div class="w-player"><span class="w-jersey">#11</span><span class="w-name"></span><span class="w-check"></span></div>
+              <div class="w-btn" style="text-align:center">â–¶ Start Game</div>
+            </div>
+          </div>
+          <div class="cap">Pick <b>who actually plays today</b> per side â€” absent players stay unchecked.</div>
+        </div>
+
+        <!-- 7 Box score (placed before wide live for grid balance) -->
+        <div class="frame">
+          <div class="frame-top"><span class="n">7</span><span class="t">Box score + Export</span><span class="dev">Any</span></div>
+          <div class="canvas">
+            <table class="w-table">
+              <thead><tr><th class="l">Player</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>PF</th></tr></thead>
+              <tbody>
+                <tr><td class="l">#23 Santos</td><td>18</td><td>7</td><td>4</td><td>2</td><td>1</td><td>3</td><td>2</td></tr>
+                <tr><td class="l">#7 Cruz</td><td>12</td><td>3</td><td>6</td><td>1</td><td>0</td><td>2</td><td>3</td></tr>
+                <tr><td class="l">#11 Reyes</td><td>9</td><td>10</td><td>1</td><td>0</td><td>2</td><td>1</td><td>4</td></tr>
+                <tr class="tot"><td class="l">Team</td><td>39</td><td>20</td><td>11</td><td>3</td><td>3</td><td>6</td><td>9</td></tr>
+              </tbody>
+            </table>
+            <div class="w-row" style="gap:8px;margin-top:12px"><div class="w-btn" style="flex:1;text-align:center">â¬‡ Export CSV</div><div class="w-btn" style="flex:1;text-align:center;background:var(--bad)">â¬‡ Export PDF</div></div>
+          </div>
+          <div class="cap">After <b>Finish Game</b>: frozen totals + one-tap CSV / PDF copy.</div>
+        </div>
+
+        <!-- 6 LIVE (wide feature) -->
+        <div class="frame wide">
+          <div class="frame-top"><span class="n">6</span><span class="t">Live Stat screen â€” the heart of the app</span><span class="dev">Desktop &amp; Mobile</span></div>
+          <div class="canvas">
+            <div class="w-col" style="gap:14px">
+              <div class="live-board">
+                <div class="live-side">
+                  <div class="tm">Home</div><div class="sc">39</div>
+                  <div class="fouls"><span class="fdot on"></span><span class="fdot on"></span><span class="fdot on"></span><span class="fdot on"></span><span class="fdot pen"></span></div>
+                  <div class="flabel"><span class="pen">BONUS</span> Â· 5 fouls</div>
+                </div>
+                <div class="live-mid"><div class="q">Q2</div><div class="nxt">â–¸ next period</div></div>
+                <div class="live-side">
+                  <div class="tm">Away</div><div class="sc">46</div>
+                  <div class="fouls"><span class="fdot on"></span><span class="fdot on"></span><span class="fdot"></span><span class="fdot"></span><span class="fdot"></span></div>
+                  <div class="flabel">2 fouls</div>
+                </div>
+              </div>
+
+              <div class="w-row" style="gap:14px;align-items:stretch;flex-wrap:wrap">
+                <!-- roster -->
+                <div class="w-col" style="flex:1 1 240px;gap:7px">
+                  <div class="w-player sel"><span class="w-jersey">#23</span><span class="w-name"></span><span class="w-pill on">selected</span></div>
+                  <div class="w-player"><span class="w-jersey">#7</span><span class="w-name"></span></div>
+                  <div class="w-player"><span class="w-jersey">#11</span><span class="w-name"></span></div>
+                  <div class="w-player"><span class="w-jersey">#4</span><span class="w-name"></span></div>
+                </div>
+                <!-- stat pad -->
+                <div class="w-col" style="flex:1 1 240px;gap:7px">
+                  <div class="statpad">
+                    <div class="s score">2PT</div><div class="s score">3PT</div><div class="s score">FT</div>
+                    <div class="s">REB</div><div class="s">AST</div><div class="s">STL</div>
+                    <div class="s">BLK</div><div class="s">TO</div><div class="s foul">FOUL</div>
+                  </div>
+                  <div class="w-row" style="gap:7px"><div class="w-btn ghost" style="flex:1">â†¶ Undo</div><div class="w-btn good" style="flex:1">âœ” Finish Game</div></div>
+                </div>
+                <!-- play by play -->
+                <div class="w-col" style="flex:1 1 200px;gap:7px">
+                  <div class="w-line sm w40"></div>
+                  <div class="pbp">
+                    <div><span class="t">Q2 06:</span> #23 Santos +2</div>
+                    <div><span class="t">Q2 05:</span> #11 Reyes REB</div>
+                    <div><span class="t">Q2 05:</span> #7 Cruz AST</div>
+                    <div><span class="t">Q2 04:</span> #4 Lim FOUL</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cap">Tap a player â†’ tap a stat. Scoring auto-updates the board; <b>FOUL</b> bumps team fouls and lights <b>BONUS</b> at the threshold. <b>Undo</b> fixes mis-taps. No game clock â€” only the score and quarter, exactly as you wanted.</div>
+        </div>
+
+        <!-- 8 Leaders -->
+        <div class="frame">
+          <div class="frame-top"><span class="n">8</span><span class="t">Leaders Â· MVP ladder</span><span class="dev">Mobile</span></div>
+          <div class="canvas">
+            <div class="w-col">
+              <div class="w-tabs"><div class="w-tab on">MVP</div><div class="w-tab">REB</div><div class="w-tab">AST</div><div class="w-tab">3PT</div></div>
+              <div class="w-card w-row" style="gap:10px;align-items:center"><div class="w-jersey" style="color:var(--accent)">1</div><div class="w-name"></div><div class="w-pill on">28.4</div></div>
+              <div class="w-card w-row" style="gap:10px;align-items:center"><div class="w-jersey">2</div><div class="w-name"></div><div class="w-pill">24.1</div></div>
+              <div class="w-card w-row" style="gap:10px;align-items:center"><div class="w-jersey">3</div><div class="w-name"></div><div class="w-pill">21.7</div></div>
+            </div>
+          </div>
+          <div class="cap">Season-long ladders: MVP (EFF) + rebound / assist / steal / block / 3PT.</div>
+        </div>
+
+        <!-- 9 Backup -->
+        <div class="frame">
+          <div class="frame-top"><span class="n">9</span><span class="t">Backup &amp; Restore</span><span class="dev">Any</span></div>
+          <div class="canvas">
+            <div class="w-col">
+              <div class="w-card w-col" style="gap:8px"><div class="w-line w60"></div><div class="w-line sm w80"></div><div class="w-btn" style="text-align:center">â¬‡ Export all data (.json)</div></div>
+              <div class="w-card w-col" style="gap:8px"><div class="w-line w40"></div><div class="w-line sm w80"></div><div class="w-btn ghost" style="text-align:center">â¬† Import from file</div></div>
+            </div>
+          </div>
+          <div class="cap">This is how <b>desktop &amp; mobile share data</b> in v1 â€” export a file, import on the other device.</div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>DimeSheet Stats Â· plan &amp; wireframes</span>
+      <span>Local-first Â· offline Â· free &amp; open source</span>
+    </footer>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var btn = document.getElementById('themeBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var root = document.documentElement;
+      var cur = root.getAttribute('data-theme');
+      if (!cur) {
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        cur = dark ? 'dark' : 'light';
+      }
+      root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
