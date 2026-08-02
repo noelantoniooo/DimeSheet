@@ -66,24 +66,32 @@ export function TeamDetail() {
 
   const [form, setForm] = useState<PlayerInput>(EMPTY)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [playerError, setPlayerError] = useState('')
 
   function set<K extends keyof PlayerInput>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }))
+    if (playerError) setPlayerError('')
   }
 
   function startEdit(p: Player) {
     setEditingId(p.id)
     setForm({ surname: p.surname, firstName: p.firstName, jersey: p.jersey })
+    setPlayerError('')
   }
 
   function cancel() {
     setEditingId(null)
     setForm(EMPTY)
+    setPlayerError('')
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!form.surname.trim() && !form.firstName.trim()) return
+    if (!form.surname.trim() && !form.firstName.trim()) {
+      setPlayerError('Please enter a surname or first name.')
+      return
+    }
+    setPlayerError('')
     if (editingId) {
       await updatePlayer(editingId, form)
     } else {
@@ -149,6 +157,11 @@ export function TeamDetail() {
             </button>
           )}
         </div>
+        {playerError && (
+          <p className="text-xs font-semibold text-[var(--color-bad)]">
+            {playerError}
+          </p>
+        )}
       </form>
 
       {/* Roster */}

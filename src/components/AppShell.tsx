@@ -64,9 +64,16 @@ export function AppShell() {
           </div>
 
           <Link
+            to="/help"
+            aria-label="Help"
+            className="ml-auto grid h-8 w-8 flex-none place-items-center rounded-lg border border-[var(--color-line)] text-sm font-bold text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
+          >
+            ?
+          </Link>
+          <Link
             to="/settings"
             aria-label="Settings"
-            className="ml-auto grid h-8 w-8 flex-none place-items-center rounded-lg border border-[var(--color-line)] text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
+            className="grid h-8 w-8 flex-none place-items-center rounded-lg border border-[var(--color-line)] text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
           >
             ⚙
           </Link>

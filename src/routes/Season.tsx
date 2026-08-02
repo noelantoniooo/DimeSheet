@@ -12,11 +12,19 @@ import {
 
 type Tab = 'teams' | 'games' | 'leaders'
 
+// Remember the last-used tab so returning to a season (e.g. via Back after a
+// game) lands on the same tab instead of resetting to Teams.
+let lastSeasonTab: Tab = 'teams'
+
 // Season dashboard (wireframe screen 2). Teams tab is functional here (P2);
 // Games (P3+) and Leaders (P6) land in later phases.
 export function Season() {
   const { seasonId = '' } = useParams()
-  const [tab, setTab] = useState<Tab>('teams')
+  const [tab, setTabState] = useState<Tab>(lastSeasonTab)
+  const setTab = (t: Tab) => {
+    lastSeasonTab = t
+    setTabState(t)
+  }
 
   const season = useLiveQuery(() => db.seasons.get(seasonId), [seasonId])
 
@@ -86,10 +94,15 @@ function TeamsTab({ seasonId }: { seasonId: string }) {
 
   const [importResult, setImportResult] = useState<ImportResult | null>(null)
   const [importError, setImportError] = useState('')
+  const [teamError, setTeamError] = useState('')
 
   async function addTeam(e: React.FormEvent) {
     e.preventDefault()
-    if (!name.trim()) return
+    if (!name.trim()) {
+      setTeamError('Please enter a team name.')
+      return
+    }
+    setTeamError('')
     await createTeam(seasonId, name)
     setName('')
   }
@@ -122,7 +135,10 @@ function TeamsTab({ seasonId }: { seasonId: string }) {
       <form onSubmit={addTeam} className="flex gap-2">
         <input
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => {
+            setName(e.target.value)
+            if (teamError) setTeamError('')
+          }}
           placeholder="Team name"
           className="flex-1 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-sm outline-none focus:border-[var(--color-court)]"
         />
@@ -133,6 +149,11 @@ function TeamsTab({ seasonId }: { seasonId: string }) {
           + Team
         </button>
       </form>
+      {teamError && (
+        <p className="-mt-1 text-xs font-semibold text-[var(--color-bad)]">
+          {teamError}
+        </p>
+      )}
 
       {/* Bulk import from a filled-in template */}
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-[var(--color-line)] px-3 py-2 text-xs">

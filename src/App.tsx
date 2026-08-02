@@ -7,6 +7,7 @@ import { GameSetup } from './routes/GameSetup'
 import { LiveGame } from './routes/LiveGame'
 import { BoxScore } from './routes/BoxScore'
 import { Settings } from './routes/Settings'
+import { Help } from './routes/Help'
 
 // Hash routing (#/…) so the app works from file:// (Electron) and the
 // Capacitor WebView without any server-side rewrite rules.
@@ -22,6 +23,7 @@ export const router = createHashRouter([
       { path: 'game/:gameId', element: <LiveGame /> },
       { path: 'game/:gameId/box', element: <BoxScore /> },
       { path: 'settings', element: <Settings /> },
+      { path: 'help', element: <Help /> },
     ],
   },
 ])

@@ -84,7 +84,9 @@ export function GameSetup() {
       },
       activePlayers,
     )
-    navigate(`/game/${gameId}`)
+    // Replace the setup page in history so Back from the live game returns to
+    // the season (Games tab), not back into New Game.
+    navigate(`/game/${gameId}`, { replace: true })
   }
 
   if (teams && teams.length < 2) {
