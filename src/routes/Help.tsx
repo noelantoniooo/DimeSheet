@@ -1,6 +1,6 @@
 // Simple in-app help / how-to. Kept short and in plain English.
 
-export const APP_VERSION = '1.1.0'
+export const APP_VERSION = '1.1.1'
 
 interface Step {
   n: number
