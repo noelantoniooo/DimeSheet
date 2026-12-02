@@ -1,6 +1,7 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/schema'
+import { deleteGame, playerShort } from '../db/repo'
 import {
   aggregateBox,
   emptyLine,
@@ -9,7 +10,6 @@ import {
   teamScore,
   type BoxLine,
 } from '../db/selectors'
-import { playerShort } from '../db/repo'
 import type { Player } from '../db/types'
 import {
   buildSide,
@@ -31,6 +31,7 @@ interface Side {
 // Box score / game summary (wireframe screen 7). CSV & PDF export land in P5.
 export function BoxScore() {
   const { gameId = '' } = useParams()
+  const navigate = useNavigate()
   const settings = useSettings()
 
   const game = useLiveQuery(() => db.games.get(gameId), [gameId])
@@ -79,6 +80,18 @@ export function BoxScore() {
   }
   const homeWon = homeScore > awayScore
   const awayWon = awayScore > homeScore
+  const currentGame = game
+
+  async function onDeleteGame() {
+    if (
+      confirm(
+        `Delete ${home.name} vs ${away.name} (${currentGame.date})?\n\nEvery stat recorded in this game will be removed, and season totals will update automatically. This can't be undone.`,
+      )
+    ) {
+      await deleteGame(currentGame.id)
+      navigate(`/season/${currentGame.seasonId}`)
+    }
+  }
 
   // Build the export payload from the same derived box lines shown on screen.
   const toExportPlayers = (players: Player[]): ExportPlayer[] =>
@@ -152,7 +165,8 @@ export function BoxScore() {
 
       {game.status === 'final' && (
         <p className="text-center text-xs text-[var(--color-muted)]">
-          🔒 This game is final and locked for records. Re-export anytime above.
+          🔒 This game is final. Stats are locked, but you can re-export or
+          delete it anytime.
         </p>
       )}
 
@@ -162,6 +176,14 @@ export function BoxScore() {
       >
         ← Back to season
       </Link>
+
+      <button
+        type="button"
+        onClick={() => void onDeleteGame()}
+        className="rounded-xl border border-[var(--color-bad)]/40 py-3 text-center text-sm font-bold text-[var(--color-bad)] transition hover:bg-[var(--color-bad)]/10"
+      >
+        Delete game
+      </button>
     </section>
   )
 }

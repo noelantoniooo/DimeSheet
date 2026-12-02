@@ -13,6 +13,49 @@ export async function createSeason(name: string): Promise<ID> {
   return id
 }
 
+export async function renameSeason(id: ID, name: string): Promise<void> {
+  await db.seasons.update(id, { name: name.trim() })
+}
+
+/** Delete a season/tournament and everything that belongs to it. */
+export async function deleteSeason(id: ID): Promise<void> {
+  await db.transaction(
+    'rw',
+    [
+      db.seasons,
+      db.teams,
+      db.players,
+      db.games,
+      db.gameRoster,
+      db.events,
+      db.timeouts,
+    ],
+    async () => {
+      const teams = await db.teams.where('seasonId').equals(id).toArray()
+      const games = await db.games.where('seasonId').equals(id).toArray()
+
+      // Remove each game's derived data first so season leaders, box scores,
+      // and play-by-play all drop the deleted games.
+      for (const game of games) {
+        await db.events.where('gameId').equals(game.id).delete()
+        await db.gameRoster.where('gameId').equals(game.id).delete()
+        await db.timeouts.where('gameId').equals(game.id).delete()
+      }
+
+      // Cascade to teams and their players (plus any stray references).
+      for (const team of teams) {
+        await db.players.where('teamId').equals(team.id).delete()
+        await db.gameRoster.where('teamId').equals(team.id).delete()
+        await db.events.where('teamId').equals(team.id).delete()
+      }
+
+      await db.games.where('seasonId').equals(id).delete()
+      await db.teams.where('seasonId').equals(id).delete()
+      await db.seasons.delete(id)
+    },
+  )
+}
+
 // ---------- Teams ----------
 
 export async function createTeam(seasonId: ID, name: string): Promise<ID> {
@@ -25,12 +68,37 @@ export async function renameTeam(id: ID, name: string): Promise<void> {
   await db.teams.update(id, { name: name.trim() })
 }
 
-/** Delete a team and all of its players. */
+/** Delete a team, its players, and every game it played in. */
 export async function deleteTeam(id: ID): Promise<void> {
-  await db.transaction('rw', db.teams, db.players, async () => {
-    await db.players.where('teamId').equals(id).delete()
-    await db.teams.delete(id)
-  })
+  const team = await db.teams.get(id)
+  if (!team) return
+
+  const seasonGames = await db.games
+    .where('seasonId')
+    .equals(team.seasonId)
+    .toArray()
+  const gameIds = seasonGames
+    .filter((g) => g.homeTeamId === id || g.awayTeamId === id)
+    .map((g) => g.id)
+
+  await db.transaction(
+    'rw',
+    [db.teams, db.players, db.games, db.gameRoster, db.events, db.timeouts],
+    async () => {
+      // Delete games involving this team, along with their derived stats.
+      for (const gameId of gameIds) {
+        await db.events.where('gameId').equals(gameId).delete()
+        await db.gameRoster.where('gameId').equals(gameId).delete()
+        await db.timeouts.where('gameId').equals(gameId).delete()
+        await db.games.delete(gameId)
+      }
+
+      await db.players.where('teamId').equals(id).delete()
+      await db.gameRoster.where('teamId').equals(id).delete()
+      await db.events.where('teamId').equals(id).delete()
+      await db.teams.delete(id)
+    },
+  )
 }
 
 // ---------- Players ----------
@@ -68,8 +136,19 @@ export async function updatePlayer(
   })
 }
 
+/** Delete a player, their roster spots, and their recorded stat events. */
 export async function deletePlayer(id: ID): Promise<void> {
-  await db.players.delete(id)
+  await db.transaction(
+    'rw',
+    db.players,
+    db.gameRoster,
+    db.events,
+    async () => {
+      await db.events.where('playerId').equals(id).delete()
+      await db.gameRoster.where('playerId').equals(id).delete()
+      await db.players.delete(id)
+    },
+  )
 }
 
 // ---------- Games ----------

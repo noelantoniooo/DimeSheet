@@ -49,7 +49,8 @@ basketball, stats, scorekeeper, box score, stat sheet, league, tournament,
 scoreboard, offline
 
 ## Contact email
-(use your own email here)
+noel.antoniooo18@gmail.com
 
 ## Privacy Policy URL
-(use the published privacy-policy page URL — see docs/privacy-policy)
+https://claude.ai/code/artifact/9dff118b-3127-4140-9674-627558efc737
+(remember to make the page public via its Share menu)

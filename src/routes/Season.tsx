@@ -2,7 +2,13 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/schema'
-import { compareByName, createTeam, deleteTeam } from '../db/repo'
+import {
+  compareByName,
+  createTeam,
+  deleteGame,
+  deleteTeam,
+  renameTeam,
+} from '../db/repo'
 import { LeadersTab } from '../features/leaders/LeadersTab'
 import {
   downloadTemplate,
@@ -95,6 +101,8 @@ function TeamsTab({ seasonId }: { seasonId: string }) {
   const [importResult, setImportResult] = useState<ImportResult | null>(null)
   const [importError, setImportError] = useState('')
   const [teamError, setTeamError] = useState('')
+  const [editingTeamId, setEditingTeamId] = useState<string | null>(null)
+  const [editTeamName, setEditTeamName] = useState('')
 
   async function addTeam(e: React.FormEvent) {
     e.preventDefault()
@@ -105,6 +113,28 @@ function TeamsTab({ seasonId }: { seasonId: string }) {
     setTeamError('')
     await createTeam(seasonId, name)
     setName('')
+  }
+
+  function startEditTeam(id: string, currentName: string) {
+    setEditingTeamId(id)
+    setEditTeamName(currentName)
+    setTeamError('')
+  }
+
+  function cancelEditTeam() {
+    setEditingTeamId(null)
+    setEditTeamName('')
+  }
+
+  async function saveEditTeam(e: React.FormEvent) {
+    e.preventDefault()
+    if (!editingTeamId || !editTeamName.trim()) {
+      setTeamError('Please enter a team name.')
+      return
+    }
+    setTeamError('')
+    await renameTeam(editingTeamId, editTeamName)
+    cancelEditTeam()
   }
 
   async function onImport(e: React.ChangeEvent<HTMLInputElement>) {
@@ -123,7 +153,7 @@ function TeamsTab({ seasonId }: { seasonId: string }) {
   async function onDelete(id: string, teamName: string) {
     if (
       confirm(
-        `Delete team "${teamName}" and all of its players? This can't be undone.`,
+        `Delete team "${teamName}"?\n\nThis removes its players and every game it played in, along with those games' stats. This can't be undone.`,
       )
     ) {
       await deleteTeam(id)
@@ -201,25 +231,73 @@ function TeamsTab({ seasonId }: { seasonId: string }) {
         {teams?.map((t) => (
           <li
             key={t.id}
-            className="flex items-center gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2.5 shadow-sm"
+            className={
+              'rounded-xl border bg-[var(--color-surface)] shadow-sm transition ' +
+              (editingTeamId === t.id
+                ? 'border-[var(--color-court)]'
+                : 'border-[var(--color-line)]')
+            }
           >
-            <Link
-              to={`/season/${seasonId}/team/${t.id}`}
-              className="flex flex-1 items-center justify-between"
-            >
-              <span className="font-bold">{t.name}</span>
-              <span className="rounded-full bg-[var(--color-surface2)] px-2.5 py-0.5 text-xs text-[var(--color-muted)]">
-                {counts?.[t.id] ?? 0} players
-              </span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => onDelete(t.id, t.name)}
-              aria-label={`Delete ${t.name}`}
-              className="grid h-8 w-8 flex-none place-items-center rounded-lg text-[var(--color-muted)] transition hover:bg-[var(--color-bad)]/10 hover:text-[var(--color-bad)]"
-            >
-              ✕
-            </button>
+            {editingTeamId === t.id ? (
+              <form
+                onSubmit={saveEditTeam}
+                className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center"
+              >
+                <input
+                  autoFocus
+                  value={editTeamName}
+                  onChange={(e) => {
+                    setEditTeamName(e.target.value)
+                    if (teamError) setTeamError('')
+                  }}
+                  placeholder="Team name"
+                  className="flex-1 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-sm outline-none focus:border-[var(--color-court)]"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    className="flex-1 rounded-lg bg-[var(--color-good)] px-3 py-2 text-sm font-bold text-white transition hover:brightness-110 sm:flex-none"
+                  >
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    onClick={cancelEditTeam}
+                    className="flex-1 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm font-bold text-[var(--color-muted)] transition hover:text-[var(--color-ink)] sm:flex-none"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex items-center gap-1 py-1.5 pr-2">
+                <Link
+                  to={`/season/${seasonId}/team/${t.id}`}
+                  className="flex flex-1 items-center justify-between px-3 py-1.5"
+                >
+                  <span className="font-bold">{t.name}</span>
+                  <span className="rounded-full bg-[var(--color-surface2)] px-2.5 py-0.5 text-xs text-[var(--color-muted)]">
+                    {counts?.[t.id] ?? 0} players
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => startEditTeam(t.id, t.name)}
+                  aria-label={`Edit ${t.name}`}
+                  className="rounded-lg px-2.5 py-1 text-xs font-bold text-[var(--color-muted)] transition hover:text-[var(--color-court)]"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(t.id, t.name)}
+                  aria-label={`Delete ${t.name}`}
+                  className="grid h-8 w-8 flex-none place-items-center rounded-lg text-[var(--color-muted)] transition hover:bg-[var(--color-bad)]/10 hover:text-[var(--color-bad)]"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -248,6 +326,16 @@ function GamesTab({ seasonId }: { seasonId: string }) {
 
   const name = (id: string) => teamNames?.[id] ?? '…'
 
+  async function onDeleteGame(gameId: string, label: string) {
+    if (
+      confirm(
+        `Delete game ${label}?\n\nEvery stat recorded in this game will be removed, and season totals will update automatically. This can't be undone.`,
+      )
+    ) {
+      await deleteGame(gameId)
+    }
+  }
+
   return (
     <div className="flex flex-col gap-3">
       <Link
@@ -266,11 +354,15 @@ function GamesTab({ seasonId }: { seasonId: string }) {
         {games?.map((g) => {
           const live = g.status === 'live'
           const to = live ? `/game/${g.id}` : `/game/${g.id}/box`
+          const label = `${name(g.homeTeamId)} vs ${name(g.awayTeamId)} (${g.date})`
           return (
-            <li key={g.id}>
+            <li
+              key={g.id}
+              className="flex items-center gap-1 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] pr-2 shadow-sm transition hover:border-[var(--color-court)]"
+            >
               <Link
                 to={to}
-                className="flex items-center justify-between rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3 shadow-sm transition hover:border-[var(--color-court)]"
+                className="flex flex-1 items-center justify-between px-4 py-3"
               >
                 <div>
                   <div className="font-bold">
@@ -291,6 +383,14 @@ function GamesTab({ seasonId }: { seasonId: string }) {
                   {live ? 'Live →' : 'Final'}
                 </span>
               </Link>
+              <button
+                type="button"
+                onClick={() => onDeleteGame(g.id, label)}
+                aria-label={`Delete game ${label}`}
+                className="grid h-8 w-8 flex-none place-items-center rounded-lg text-[var(--color-muted)] transition hover:bg-[var(--color-bad)]/10 hover:text-[var(--color-bad)]"
+              >
+                ✕
+              </button>
             </li>
           )
         })}

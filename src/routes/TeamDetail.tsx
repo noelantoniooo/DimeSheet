@@ -100,6 +100,19 @@ export function TeamDetail() {
     cancel()
   }
 
+  async function removePlayer(p: Player) {
+    const label =
+      [p.surname, p.firstName].filter(Boolean).join(', ') || 'this player'
+    if (
+      confirm(
+        `Delete ${p.jersey ? `#${p.jersey} ` : ''}${label}?\n\nTheir stats in every game will be removed too. This can't be undone.`,
+      )
+    ) {
+      if (editingId === p.id) cancel()
+      await deletePlayer(p.id)
+    }
+  }
+
   return (
     <section className="flex flex-col gap-4">
       <div>
@@ -197,7 +210,7 @@ export function TeamDetail() {
             </button>
             <button
               type="button"
-              onClick={() => deletePlayer(p.id)}
+              onClick={() => removePlayer(p)}
               aria-label={`Delete player`}
               className="grid h-8 w-8 flex-none place-items-center rounded-lg text-[var(--color-muted)] transition hover:bg-[var(--color-bad)]/10 hover:text-[var(--color-bad)]"
             >

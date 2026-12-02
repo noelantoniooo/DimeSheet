@@ -1,7 +1,7 @@
 {
   "name": "dimesheet",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.1.0",
   "type": "module",
   "main": "electron/main.cjs",
   "author": "DimeSheet",
@@ -65,6 +65,7 @@
     "@vitejs/plugin-react": "^4.4.1",
     "electron": "^43.2.0",
     "electron-builder": "^26.15.3",
+    "fake-indexeddb": "^6.2.8",
     "tailwindcss": "^4.1.7",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
