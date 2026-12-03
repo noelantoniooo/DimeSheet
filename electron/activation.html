@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activate DimeSheet</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0e12;
+      --surface: #16181c;
+      --line: #2a2d36;
+      --ink: #e8eaed;
+      --muted: #9aa3ad;
+      --court: #7a1230;
+      --good: #2e9e5b;
+      --bad: #c44536;
+    }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 40px 32px;
+      width: 380px;
+      box-shadow: 0 20px 40px -10px rgba(0,0,0,0.6);
+    }
+    .icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: var(--court);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    p.sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; line-height: 1.5; }
+    label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+    .field { margin-bottom: 16px; }
+    input {
+      width: 100%;
+      background: #0f1116;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--court); }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      word-break: break-all;
+    }
+    .row { display: flex; gap: 10px; }
+    button {
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 10px 16px;
+      transition: filter 0.2s;
+    }
+    button:hover { filter: brightness(1.15); }
+    button:active { filter: brightness(0.9); }
+    .btn-primary {
+      flex: 1;
+      background: var(--court);
+      color: #fff;
+    }
+    .btn-secondary {
+      width: 44px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .status { margin-top: 16px; font-size: 13px; min-height: 18px; }
+    .status.error { color: var(--bad); }
+    .status.ok { color: var(--good); }
+    .copy {
+      font-size: 11px;
+      color: var(--court);
+      font-weight: 700;
+      margin-top: 6px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .copy:hover { color: #9a3a4a; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">🏀</div>
+    <h1>Activate DimeSheet</h1>
+    <p class="sub">This desktop copy needs a one-time activation key. Send the Device ID below to the developer to receive your key.</p>
+
+    <div class="field">
+      <label>Device ID</label>
+      <div style="position:relative;">
+        <input id="machineId" readonly placeholder="Loading…" style="padding-right:44px;" />
+        <button class="btn-secondary" id="copyBtn" title="Copy Device ID">⧉</button>
+      </div>
+      <div class="hint" id="hint">Share this with the developer.</div>
+    </div>
+
+    <div class="field">
+      <label>Activation Key</label>
+      <input id="key" type="text" placeholder="Enter your key" />
+    </div>
+
+    <div class="row">
+      <button class="btn-primary" id="activateBtn">Activate</button>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    (async () => {
+      const machineIdEl = document.getElementById('machineId')
+      const keyEl = document.getElementById('key')
+      const activateBtn = document.getElementById('activateBtn')
+      const copyBtn = document.getElementById('copyBtn')
+      const statusEl = document.getElementById('status')
+      const hintEl = document.getElementById('hint')
+
+      try {
+        const deviceCode = await window.dimeActivation.getMachineId()
+        machineIdEl.value = deviceCode
+        hintEl.textContent = 'Copy this Device ID and send it to the developer to get your activation key.'
+      } catch (e) {
+        machineIdEl.value = 'unavailable'
+        setStatus('Could not read device ID.', 'error')
+      }
+
+      copyBtn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(machineIdEl.value)
+        const old = copyBtn.textContent
+        copyBtn.textContent = 'Copied'
+        setTimeout(() => { copyBtn.textContent = old }, 1200)
+      })
+
+      async function tryActivate() {
+        const key = keyEl.value
+        if (!key) {
+          setStatus('Please enter an activation key.', 'error')
+          return
+        }
+        activateBtn.disabled = true
+        activateBtn.textContent = 'Verifying…'
+        try {
+          const ok = await window.dimeActivation.verifyKey(key)
+          if (ok) {
+            setStatus('Key accepted. Launching…', 'ok')
+            await window.dimeActivation.activate()
+          } else {
+            setStatus('Invalid activation key.', 'error')
+            activateBtn.disabled = false
+            activateBtn.textContent = 'Activate'
+          }
+        } catch (e) {
+          setStatus('Activation failed: ' + e.message, 'error')
+          activateBtn.disabled = false
+          activateBtn.textContent = 'Activate'
+        }
+      }
+
+      activateBtn.addEventListener('click', tryActivate)
+
+      keyEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') tryActivate()
+      })
+
+      function setStatus(msg, kind) {
+        statusEl.textContent = msg
+        statusEl.className = 'status ' + (kind || '')
+      }
+    })()
+  </script>
+</body>
+</html>
