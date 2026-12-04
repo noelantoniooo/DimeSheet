@@ -226,10 +226,11 @@ RevenueCat needs a Google service account to validate purchases.
 
 ### 3.3 Products, entitlement, offering
 
-1. RevenueCat → **Products** → import/add:
-   - `dimesheet_pro_monthly`
-   - `dimesheet_pro_annual`
-   - `dimesheet_pro_lifetime`
+1. RevenueCat → **Products** → import/add. For Google Play subscriptions,
+   RevenueCat uses `subscriptionId:basePlanId` as the product identifier:
+   - `dimesheet_pro_monthly:monthly`
+   - `dimesheet_pro_annual:annual`
+   - `dimesheet_pro_lifetime` (one-time product — no base plan)
 2. RevenueCat → **Entitlements** → create **`pro`** (exact identifier).
 3. Attach all three products to the `pro` entitlement.
 4. RevenueCat → **Offerings** → create **`default`** and mark it current.
@@ -238,6 +239,11 @@ RevenueCat needs a Google service account to validate purchases.
    - `$rc_annual` → annual product
    - `$rc_lifetime` → lifetime product
 6. Save. The app reads `offerings.current` and prefers these package slots.
+
+> The app matches a package by the product ID **prefix before `:`**, so
+> `dimesheet_pro_monthly:monthly` satisfies the `dimesheet_pro_monthly` plan.
+> Enter the identifiers exactly as shown above; a missing `:basePlanId` is the
+> usual reason a Google Play subscription does not import.
 
 ### 3.4 Add the API key to the app
 
