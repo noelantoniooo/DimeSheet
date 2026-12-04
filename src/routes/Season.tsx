@@ -10,13 +10,16 @@ import {
   renameTeam,
 } from '../db/repo'
 import { LeadersTab } from '../features/leaders/LeadersTab'
+import { ProGate } from '../features/pro/ProGate'
+import { computeStandings } from '../features/standings/standings'
+import { teamScore } from '../db/selectors'
 import {
   downloadTemplate,
   importTeamsCsv,
   type ImportResult,
 } from '../features/import/bulkImport'
 
-type Tab = 'teams' | 'games' | 'leaders'
+type Tab = 'teams' | 'games' | 'leaders' | 'standings'
 
 // Remember the last-used tab so returning to a season (e.g. via Back after a
 // game) lands on the same tab instead of resetting to Teams.
@@ -47,9 +50,9 @@ export function Season() {
 
       <div
         role="tablist"
-        className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface2)] p-1"
+        className="grid grid-cols-4 gap-1 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface2)] p-1"
       >
-        {(['teams', 'games', 'leaders'] as Tab[]).map((t) => (
+        {(['teams', 'games', 'leaders', 'standings'] as Tab[]).map((t) => (
           <button
             key={t}
             role="tab"
@@ -70,6 +73,15 @@ export function Season() {
       {tab === 'teams' && <TeamsTab seasonId={seasonId} />}
       {tab === 'games' && <GamesTab seasonId={seasonId} />}
       {tab === 'leaders' && <LeadersTab seasonId={seasonId} />}
+      {tab === 'standings' && (
+        <ProGate
+          feature="standings"
+          title="League standings"
+          description="Automatic win-loss records, points for/against, differential, and streaks from your finished games."
+        >
+          <StandingsTab seasonId={seasonId} />
+        </ProGate>
+      )}
     </section>
   )
 }
@@ -395,6 +407,111 @@ function GamesTab({ seasonId }: { seasonId: string }) {
           )
         })}
       </ul>
+    </div>
+  )
+}
+
+function StandingsTab({ seasonId }: { seasonId: string }) {
+  const data = useLiveQuery(async () => {
+    const teams = await db.teams.where('seasonId').equals(seasonId).toArray()
+    const games = await db.games.where('seasonId').equals(seasonId).toArray()
+    const finalGames = games
+      .filter((g) => g.status === 'final')
+      .sort((a, b) => (a.finishedAt ?? a.createdAt) - (b.finishedAt ?? b.createdAt))
+
+    const withScores = await Promise.all(
+      finalGames.map(async (game) => {
+        const events = await db.events.where('gameId').equals(game.id).toArray()
+        return {
+          homeTeamId: game.homeTeamId,
+          awayTeamId: game.awayTeamId,
+          homeScore: teamScore(events, game.homeTeamId),
+          awayScore: teamScore(events, game.awayTeamId),
+          order: game.finishedAt ?? game.createdAt,
+        }
+      }),
+    )
+
+    return {
+      finalCount: finalGames.length,
+      teamName: Object.fromEntries(teams.map((t) => [t.id, t.name])) as Record<
+        string,
+        string
+      >,
+      standings: computeStandings(
+        teams.map((t) => t.id),
+        withScores,
+      ),
+    }
+  }, [seasonId])
+
+  if (!data) {
+    return <p className="text-sm text-[var(--color-muted)]">Loading standings…</p>
+  }
+
+  if (data.finalCount === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-[var(--color-line)] px-4 py-10 text-center text-sm text-[var(--color-muted)]">
+        No finished games yet. Play a game and tap <b>Finish Game</b> to build the
+        standings.
+      </div>
+    )
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)]">
+      <table className="tabular w-full border-collapse text-sm">
+        <thead>
+          <tr className="text-[11px] text-[var(--color-muted)]">
+            <th className="px-3 py-2 text-left font-bold">#</th>
+            <th className="px-2 py-2 text-left font-bold">Team</th>
+            <th className="px-2 py-2 text-right font-bold">W-L</th>
+            <th className="px-2 py-2 text-right font-bold">PCT</th>
+            <th className="px-2 py-2 text-right font-bold">PF</th>
+            <th className="px-2 py-2 text-right font-bold">PA</th>
+            <th className="px-2 py-2 text-right font-bold">DIFF</th>
+            <th className="px-3 py-2 text-right font-bold">STRK</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.standings.map((row, i) => (
+            <tr key={row.teamId} className="border-t border-[var(--color-line)]">
+              <td className="px-3 py-2 font-bold text-[var(--color-muted)]">{i + 1}</td>
+              <td className="px-2 py-2 font-semibold">
+                {data.teamName[row.teamId] ?? 'Unknown team'}
+              </td>
+              <td className="px-2 py-2 text-right">
+                {row.wins}-{row.losses}
+                {row.ties > 0 ? `-${row.ties}` : ''}
+              </td>
+              <td className="px-2 py-2 text-right">
+                {row.winPct.toFixed(3).replace(/^0/, '')}
+              </td>
+              <td className="px-2 py-2 text-right">{row.pointsFor}</td>
+              <td className="px-2 py-2 text-right">{row.pointsAgainst}</td>
+              <td
+                className={
+                  'px-2 py-2 text-right font-semibold ' +
+                  (row.diff > 0
+                    ? 'text-[var(--color-good)]'
+                    : row.diff < 0
+                      ? 'text-[var(--color-bad)]'
+                      : 'text-[var(--color-muted)]')
+                }
+              >
+                {row.diff > 0 ? '+' : ''}
+                {row.diff}
+              </td>
+              <td className="px-3 py-2 text-right text-[var(--color-muted)]">
+                {row.streak}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="px-3 py-2 text-[11px] text-[var(--color-muted)]">
+        From {data.finalCount} finished game{data.finalCount === 1 ? '' : 's'}.
+      </p>
     </div>
   )
 }

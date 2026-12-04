@@ -17,6 +17,7 @@ import {
   type LeaderRow,
 } from '../db/selectors'
 import type { Player } from '../db/types'
+import { ProGate } from '../features/pro/ProGate'
 
 const STAT_COLS: { key: Exclude<keyof BoxLine, 'playerId'>; label: string }[] = [
   { key: 'pts', label: 'PTS' },
@@ -222,11 +223,20 @@ export function TeamDetail() {
 
       {/* Season stats (total + per game) */}
       {players && players.length > 0 && (
-        <StatsTable
-          players={players}
-          rows={stats?.rows}
-          teamGames={stats?.teamGames ?? 0}
-        />
+        <>
+          <StatsTable
+            players={players}
+            rows={stats?.rows}
+            teamGames={stats?.teamGames ?? 0}
+          />
+          <ProGate
+            feature="advanced stats"
+            title="Advanced stats"
+            description="Per-game rates, assist-to-turnover ratio, three-point share, and efficiency for every player on this team."
+          >
+            <AdvancedStatsTable players={players} rows={stats?.rows} />
+          </ProGate>
+        </>
       )}
     </section>
   )
@@ -307,6 +317,75 @@ function StatsTable({
           </tr>
         </tbody>
       </table>
+    </div>
+  )
+}
+
+function AdvancedStatsTable({
+  players,
+  rows,
+}: {
+  players: Player[]
+  rows: Map<string, LeaderRow> | undefined
+}) {
+  const lines = players
+    .map((p) => ({ player: p, row: rows?.get(p.id) }))
+    .filter((x): x is { player: Player; row: LeaderRow } => Boolean(x.row?.games))
+    .sort((a, b) => b.row.effPerGame - a.row.effPerGame)
+
+  if (lines.length === 0) {
+    return (
+      <p className="rounded-lg border border-dashed border-[var(--color-line)] px-3 py-4 text-center text-xs text-[var(--color-muted)]">
+        Advanced stats appear after this team plays a finished game.
+      </p>
+    )
+  }
+
+  const per = (value: number, games: number) => (games ? value / games : 0)
+  const ratio = (row: LeaderRow) => (row.to ? (row.ast / row.to).toFixed(2) : '—')
+  const share = (row: LeaderRow) =>
+    row.fgm ? `${Math.round((row.threeM / row.fgm) * 100)}%` : '—'
+
+  return (
+    <div className="overflow-x-auto rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)]">
+      <div className="px-3 py-2 text-sm font-extrabold">Advanced stats</div>
+      <table className="tabular w-full border-collapse text-sm">
+        <thead>
+          <tr className="border-t border-[var(--color-line)] text-[11px] text-[var(--color-muted)]">
+            <th className="px-3 py-2 text-left font-bold">Player</th>
+            <th className="px-2 py-2 text-right font-bold">PTS/G</th>
+            <th className="px-2 py-2 text-right font-bold">REB/G</th>
+            <th className="px-2 py-2 text-right font-bold">AST/G</th>
+            <th className="px-2 py-2 text-right font-bold">AST/TO</th>
+            <th className="px-2 py-2 text-right font-bold">3PM/G</th>
+            <th className="px-2 py-2 text-right font-bold">3P%FGM</th>
+            <th className="px-3 py-2 text-right font-bold">EFF/G</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map(({ player, row }) => (
+            <tr key={player.id} className="border-t border-[var(--color-line)]">
+              <td className="px-3 py-2 text-left font-semibold">
+                <span className="text-[var(--color-muted)]">
+                  {player.jersey ? `#${player.jersey} ` : ''}
+                </span>
+                {player.surname || player.firstName || 'Unnamed'}
+              </td>
+              <td className="px-2 py-2 text-right">{per(row.pts, row.games).toFixed(1)}</td>
+              <td className="px-2 py-2 text-right">{per(row.reb, row.games).toFixed(1)}</td>
+              <td className="px-2 py-2 text-right">{per(row.ast, row.games).toFixed(1)}</td>
+              <td className="px-2 py-2 text-right">{ratio(row)}</td>
+              <td className="px-2 py-2 text-right">{per(row.threeM, row.games).toFixed(1)}</td>
+              <td className="px-2 py-2 text-right">{share(row)}</td>
+              <td className="px-3 py-2 text-right font-semibold">{row.effPerGame.toFixed(1)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="px-3 py-2 text-[11px] text-[var(--color-muted)]">
+        3P%FGM = share of made field goals that were threes. Made shots only —
+        misses are not tracked yet.
+      </p>
     </div>
   )
 }

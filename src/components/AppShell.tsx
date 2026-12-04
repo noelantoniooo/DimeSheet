@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { DEFAULT_ACCENT, useSettings } from '../features/settings/settings'
+import { ProBadge } from '../features/pro/ProGate'
+import { usePro } from '../features/pro/ProProvider'
 
 /** App frame: a compact scoreboard-style top bar + the routed screen.
  *  Also applies the league's configurable accent color and logo. */
@@ -9,6 +11,7 @@ export function AppShell() {
   const location = useLocation()
   const atRoot = location.pathname === '/'
   const settings = useSettings()
+  const { isPro, openUpgrade } = usePro()
 
   // Apply a custom accent only when the user has chosen one, so the curated
   // light/dark brand-maroon defaults stay intact otherwise.
@@ -38,7 +41,7 @@ export function AppShell() {
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
         <div
-          className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3"
+          className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3"
           style={{
             paddingLeft: 'max(1rem, env(safe-area-inset-left))',
             paddingRight: 'max(1rem, env(safe-area-inset-right))',
@@ -65,17 +68,30 @@ export function AppShell() {
               🏀
             </div>
           )}
-          <div className="leading-tight">
-            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--color-court)]">
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="truncate text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--color-court)]">
               {settings.leagueName}
             </div>
             <div className="text-sm font-bold">Stats</div>
           </div>
 
+          <button
+            type="button"
+            onClick={() => openUpgrade()}
+            aria-label={isPro ? 'DimeSheet Pro is active' : 'Upgrade to DimeSheet Pro'}
+            className={
+              'flex h-8 flex-none items-center rounded-lg border px-2.5 text-xs font-extrabold transition ' +
+              (isPro
+                ? 'border-[var(--color-court)]/30 text-[var(--color-court)]'
+                : 'border-[var(--color-line)] text-[var(--color-muted)] hover:text-[var(--color-ink)]')
+            }
+          >
+            {isPro ? <ProBadge /> : '✨ Pro'}
+          </button>
           <Link
             to="/help"
             aria-label="Help"
-            className="ml-auto grid h-8 w-8 flex-none place-items-center rounded-lg border border-[var(--color-line)] text-sm font-bold text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
+            className="grid h-8 w-8 flex-none place-items-center rounded-lg border border-[var(--color-line)] text-sm font-bold text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
           >
             ?
           </Link>

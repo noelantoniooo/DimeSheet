@@ -14,6 +14,9 @@ import {
   type BackupFile,
 } from '../features/backup/backup'
 import { isStoragePersisted, requestPersistentStorage } from '../lib/storage'
+import { describePlan, PRO_FEATURES } from '../features/pro/entitlements'
+import { ProBadge } from '../features/pro/ProGate'
+import { usePro } from '../features/pro/ProProvider'
 
 // Downscale an uploaded logo to keep the stored data URL (and the DB) small.
 function fileToDataUrl(file: File, max = 256): Promise<string> {
@@ -63,6 +66,8 @@ export function Settings() {
           League-wide configuration. Changes save automatically on this device.
         </p>
       </div>
+
+      <ProCard />
 
       {/* Branding */}
       <Card title="Branding">
@@ -232,6 +237,110 @@ export function Settings() {
       <BackupCard />
       <DangerZone />
     </section>
+  )
+}
+
+function ProCard() {
+  const {
+    isPro,
+    entitlement,
+    loading,
+    openUpgrade,
+    restore,
+    platform,
+    devOverride,
+    setDevOverride,
+  } = usePro()
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const devTools = import.meta.env.DEV || import.meta.env.VITE_PRO_DEV_TOOLS === '1'
+  const isStore = platform === 'android' || platform === 'ios'
+
+  async function onRestore() {
+    setBusy(true)
+    setMsg('')
+    const result = await restore()
+    setBusy(false)
+    if (result === 'restored') setMsg('Purchases restored. Pro is active.')
+    else if (result === 'none') setMsg('No previous Pro purchase was found.')
+    else if (result === 'unavailable') setMsg('Restore is available in the Android app.')
+  }
+
+  return (
+    <Card title="DimeSheet Pro">
+      <div className="flex flex-wrap items-center gap-2">
+        {isPro ? <ProBadge /> : (
+          <span className="rounded-full bg-[var(--color-surface2)] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--color-muted)]">
+            Free
+          </span>
+        )}
+        <span className="text-sm font-bold">
+          {loading && !isPro ? 'Checking purchases…' : describePlan(entitlement)}
+        </span>
+      </div>
+
+      {isPro ? (
+        <p className="text-xs text-[var(--color-muted)]">
+          {entitlement.plan === 'lifetime' || entitlement.plan === 'founding'
+            ? 'Lifetime access — thank you for supporting DimeSheet.'
+            : entitlement.expiresAt
+              ? `Active until ${new Date(entitlement.expiresAt).toLocaleDateString()}.`
+              : 'Your Pro features are active on this device.'}
+        </p>
+      ) : (
+        <>
+          <p className="text-xs text-[var(--color-muted)]">
+            Unlock the organizer toolkit. Manual backup, CSV/PDF export, live scoring,
+            and every current feature stay free.
+          </p>
+          <ul className="flex flex-col gap-1.5">
+            {PRO_FEATURES.map((f) => (
+              <li key={f.title} className="flex gap-2 text-xs">
+                <span className="text-[var(--color-good)]">✓</span>
+                <span>
+                  <b>{f.title}</b>
+                  <span className="text-[var(--color-muted)]"> — {f.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => openUpgrade()}
+          className="rounded-lg bg-[var(--color-court)] px-4 py-2 text-sm font-bold text-white transition hover:brightness-110"
+        >
+          {isPro ? 'View Pro status' : 'Upgrade to Pro'}
+        </button>
+        {isStore && (
+          <button
+            type="button"
+            onClick={() => void onRestore()}
+            disabled={busy}
+            className="rounded-lg border border-[var(--color-line)] px-4 py-2 text-sm font-bold text-[var(--color-muted)] transition hover:text-[var(--color-ink)] disabled:opacity-60"
+          >
+            {busy ? 'Restoring…' : 'Restore purchases'}
+          </button>
+        )}
+      </div>
+
+      {msg && <p className="text-xs font-semibold text-[var(--color-good)]">{msg}</p>}
+
+      {devTools && (
+        <label className="flex items-center gap-2 border-t border-[var(--color-line)] pt-3 text-xs text-[var(--color-muted)]">
+          <input
+            type="checkbox"
+            checked={devOverride}
+            onChange={(e) => setDevOverride(e.target.checked)}
+            className="h-4 w-4 accent-[var(--color-court)]"
+          />
+          Developer: force Pro on this device
+        </label>
+      )}
+    </Card>
   )
 }
 

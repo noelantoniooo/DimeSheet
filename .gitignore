@@ -22,6 +22,11 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# local environment / secrets (RevenueCat keys, etc.)
+.env
+.env.local
+.env.*.local
+
 # PWA generated
 dev-dist
 

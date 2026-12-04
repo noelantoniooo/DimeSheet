@@ -2,6 +2,8 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
 import { router } from './App'
+import { ProProvider } from './features/pro/ProProvider'
+import { UpgradeSheet } from './features/pro/UpgradeSheet'
 import { requestPersistentStorage } from './lib/storage'
 import './index.css'
 
@@ -11,6 +13,9 @@ void requestPersistentStorage()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <RouterProvider router={router} />
+    <ProProvider>
+      <RouterProvider router={router} />
+      <UpgradeSheet />
+    </ProProvider>
   </React.StrictMode>,
 )
