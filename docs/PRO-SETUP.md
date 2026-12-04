@@ -123,6 +123,17 @@ needs the BILLING permission to unlock product creation. After the products and
 RevenueCat are configured (§2, §3), rebuild with the key and upload a new
 version (bump `versionCode` in `android/app/build.gradle`) to test purchases.
 
+**Expected warnings on this upload — safe to acknowledge:**
+
+- *“This release no longer supports N devices…”* — the previous Play release was
+  v1.1.0 (`minSdk 22`). Capacitor 8.6.3 and RevenueCat 14.2.0 both require
+  **`minSdk 24`** (Android 7.0), so Android 5.1–6.0 devices are dropped. This is
+  unavoidable with the Play Billing 9.1.0 stack; acknowledge it and continue.
+  The closed-testing track can stay on the old v1.1.0 build for the 14-day clock.
+- *“There is no deobfuscation file…”* — release builds currently use
+  `minifyEnabled false`, so R8 produces no `mapping.txt`. There is nothing to
+  upload. If R8 is enabled later, upload the mapping file with every release.
+
 ### 2.1 Subscriptions
 
 Create two subscription products (simpler than one product with two base plans):
