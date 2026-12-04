@@ -138,7 +138,11 @@ app.whenReady().then(() => {
   }
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
-      if (isActivated()) createMainWindow() else createActivationWindow()
+      if (isActivated()) {
+        createMainWindow()
+      } else {
+        createActivationWindow()
+      }
     }
   })
 })
