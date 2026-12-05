@@ -274,8 +274,11 @@ Notes:
 ### 3.5 Test purchases
 
 1. Install an **internal testing** build on a device signed in with a license
-   tester account.
-2. Open **Settings → DimeSheet Pro → Upgrade**.
+   tester account. Install through the **Play internal-testing opt-in link** —
+   Play Billing will not work on a sideloaded APK (`adb install`).
+2. Open **Settings → DimeSheet Pro → Upgrade**. The plans should show the real
+   Play prices. If they show the fallback prices and **Continue** stays disabled,
+   the RevenueCat offering is not marked current or the API key is wrong.
 3. Buy monthly. Google Play should show a test purchase dialog.
 4. Confirm:
    - Pro badge appears immediately.
