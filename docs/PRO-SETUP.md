@@ -112,9 +112,13 @@ internal track.
    12-tester / 14-day production-access clock. Internal testing is separate and
    safe to use for billing.
 
-3. Add yourself as an internal tester, install, and confirm the app opens.
+3. Add yourself as an internal tester. On the **Testers** tab, copy the
+   **Internal testing opt-in link** and open it on the phone — not the
+   closed-testing link. Confirm **Settings → Apps → DimeSheet** shows the new
+   version (e.g. `1.2.0`), not the old closed-testing build.
 4. Wait for Play to finish processing the release (usually minutes, sometimes a
-   few hours).
+   few hours). The release must say **Available to internal testers**; a draft
+   or paused release never reaches the phone.
 5. Return to **Monetize with Play → Products → Subscriptions**. The page should
    now let you create products.
 
