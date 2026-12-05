@@ -412,6 +412,7 @@ keep the store listing consistent.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
+| Play installs the old build (e.g. 1.1.1), not the internal one | Internal release is still a draft/paused, you copied the closed-testing link, or you are not on the internal testers list | Roll out the internal release, use the **Internal testing** opt-in link, uninstall, clear Play Store cache, reinstall |
 | Upgrade sheet says “store is not available” | No `VITE_REVENUECAT_ANDROID_API_KEY`, or running web/desktop | Add `.env.local`, rebuild, run on Android |
 | `getOfferings` returns null | Offering not marked current, products not attached, or Play products inactive | Check RevenueCat Offering + product state in Play |
 | Purchase succeeds but no Pro | Entitlement identifier is not exactly `pro`, or product not attached to it | Fix RevenueCat entitlement attachment |
