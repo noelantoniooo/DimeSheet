@@ -15,6 +15,7 @@ import {
 } from '../db/repo'
 import { useSettings } from '../features/settings/settings'
 import {
+  boxLineFor,
   describeEvent,
   inBonus,
   playerFouls,
@@ -23,6 +24,7 @@ import {
 } from '../db/selectors'
 import { nextPeriod, periodLabel, prevPeriod } from '../lib/periods'
 import { useLiveGame } from '../store/liveGame'
+import { LiveShareControl } from '../features/share/LiveShareControl'
 import type {
   Period,
   Player,
@@ -135,6 +137,33 @@ export function LiveGame() {
     timeouts.filter((t) => t.teamId === teamId && t.period === game.currentPeriod)
       .length
   const foulsOf = (playerId: string) => playerFouls(events, playerId)
+
+  // Compact, public snapshot for the Pro live-share page. Remaining timeouts
+  // are derived per period; player names are only sent if the scorer opts in.
+  const shareLeaders = [...homeRoster, ...awayRoster].map((r) => ({
+    side: (r.teamId === game.homeTeamId ? 'home' : 'away') as 'home' | 'away',
+    jersey: r.player.jersey,
+    name: `${r.player.firstName} ${r.player.surname}`.trim(),
+    pts: boxLineFor(events, r.player.id).pts,
+  }))
+  const shareInput = {
+    leagueName: settings.leagueName,
+    status: (game.status === 'final' ? 'final' : 'live') as 'live' | 'final',
+    period: periodLabel(game.currentPeriod),
+    home: {
+      name: teams.home?.name ?? 'Home',
+      score: homeScore,
+      fouls: homeFouls,
+      timeouts: Math.max(0, toPerQuarter - timeoutsUsed(game.homeTeamId)),
+    },
+    away: {
+      name: teams.away?.name ?? 'Away',
+      score: awayScore,
+      fouls: awayFouls,
+      timeouts: Math.max(0, toPerQuarter - timeoutsUsed(game.awayTeamId)),
+    },
+    leaders: shareLeaders,
+  }
 
   const playerMap = new Map(roster.map((r) => [r.player.id, r.player]))
   const teamName = (id: string) =>
@@ -396,6 +425,8 @@ export function LiveGame() {
           </button>
         </div>
       )}
+
+      <LiveShareControl gameId={gameId} input={shareInput} />
 
       {/* Play-by-play — stats + timeouts. Tap ✕ on any line to remove it. */}
       <details className="rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)]" open>

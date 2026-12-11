@@ -760,6 +760,7 @@ analytics only if the privacy policy covers it; don't add a heavyweight tracker 
 | 2026-12-04 | Desktop = separate one-time license; cloud sync = later | Fastest v1; avoids accounts/backend | Noel |
 | 2026-12-11 | **Retire the public Lifetime tier.** Keep `dimesheet_pro_lifetime` active but hidden in Play, and attached to the `pro` entitlement, only for Founding Pro promo codes | Lifetime caps recurring revenue and adds permanent support obligations; the tester base is too small to justify it. Hidden-but-active preserves unredeemed Founding codes and existing buyers | Noel |
 | 2026-12-11 | **Next online Pro feature: live share scoreboard + hosted season page**, then cloud sync | Read-only sharing is high-impact, low-risk (no merge conflicts), and every shared link markets the app. Cloud sync remains the bigger later build | Noel |
+| 2026-12-11 | **Live share backend = Firebase Realtime Database (Spark)**, viewer on a free static subdomain; no domain purchase | Free Supabase pauses after 7 idle days, which breaks “always online”; Drive/Sheets are file/polling tools with CORS and quota problems. Firebase is always on, realtime, accountless for viewers, and ~$0 | Noel |
 
 ---
 

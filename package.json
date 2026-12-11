@@ -48,6 +48,7 @@
     "@revenuecat/purchases-capacitor": "^14.2.0",
     "dexie": "^4.0.11",
     "dexie-react-hooks": "^1.1.7",
+    "firebase": "^13.5.0",
     "jspdf": "^3.0.1",
     "jspdf-autotable": "^5.0.2",
     "papaparse": "^5.5.3",

@@ -58,6 +58,8 @@ Monthly/Annual only; the hidden one-time product is for Founding Pro codes.
    - Once RevenueCat/Play Billing ships, declare purchase history.
    - Once AdMob ships, also declare device/ad ID, approximate location, and ad
      interactions. Never submit “No data collected” with ads. See `PRO-SETUP.md` §6.
+   - Once live share ships, declare **App activity → other user-generated content**
+     (the optional public scoreboard). See `docs/FIREBASE-SETUP.md` §10.
 4. **Store listing**: app name + short + full description (from `docs/play-store-listing.md`),
    512×512 icon, feature graphic, phone screenshots.
 5. **Production → Create new release** → opt in to **Play App Signing** →
@@ -66,6 +68,8 @@ Monthly/Annual only; the hidden one-time product is for Founding Pro codes.
 
 ## To rebuild the AAB later (after code changes)
 ```
+# Live share needs the Firebase + viewer env vars in .env.local first.
+# Vite inlines them at build time; see docs/FIREBASE-SETUP.md.
 npm run build
 npx cap sync android
 cd android
@@ -73,6 +77,7 @@ cd android
 JAVA_HOME="C:/Users/Asus/.sdkman/candidates/java/21.0.13.1+2-tem" ./gradlew.bat bundleRelease
 ```
 Bump `versionCode`/`versionName` in `android/app/build.gradle` for each new Play upload.
+A build made without the Firebase env vars hides the **Share live** button.
 
 ## Also pending (unrelated to Play)
 - Rename the project **folder** `pupspaba` → `DimeSheet` (run after closing the editor;

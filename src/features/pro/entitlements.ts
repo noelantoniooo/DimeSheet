@@ -159,6 +159,10 @@ export function describePlan(entitlement: Entitlement): string {
 /** The value bullets used by the upgrade sheet and locked cards. */
 export const PRO_FEATURES: { title: string; detail: string }[] = [
   {
+    title: 'Live share',
+    detail: 'Send a read-only scoreboard link to parents and fans. No app needed.',
+  },
+  {
     title: 'Advanced stats',
     detail: 'Per-game rates, assist-to-turnover ratio, scoring share, and more.',
   },

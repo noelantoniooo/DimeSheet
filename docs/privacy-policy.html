@@ -49,14 +49,15 @@
 
     <p class="lead">
       DimeSheet is an offline-first basketball stat-keeping app. Your league data
-      stays on your device. The only time information leaves it is when you choose
-      to buy Pro, which is processed by Google Play and RevenueCat.
+      stays on your device. Information leaves it only when you choose to buy Pro
+      (processed by Google Play and RevenueCat) or to publish a live scoreboard
+      (hosted by Google Firebase).
     </p>
 
     <div class="card">
       <strong>In one line:</strong> seasons, teams, players, games, and stats stay on
-      your device. There is no account, no analytics, and no advertising. Purchases
-      are handled by Google Play.
+      your device. There is no account, no analytics, and no advertising. Live sharing
+      is optional and off by default. Purchases are handled by Google Play.
     </div>
 
     <h2>Information we collect</h2>
@@ -76,7 +77,8 @@
     <p>
       All the data you create — seasons, teams, players, games, and stats — is stored
       <strong>locally on your device only</strong>, inside the app's private storage.
-      It is never uploaded to us.
+      It is not uploaded to us unless you choose to publish a live scoreboard
+      (see below).
     </p>
     <p>
       Your Pro status is cached on the device so the app works offline. The cache is
@@ -89,24 +91,43 @@
       <li>Exports (CSV, PDF) and backups (JSON) are generated on your device and saved
         only where you choose to save or share them.</li>
       <li>You are always in control of who receives an exported file.</li>
-      <li>A future Pro update may let you publish a read-only live scoreboard or season
-        page. That will be opt-in, will publish only the data shown on the page, and
-        will be described here before it ships.</li>
+      <li>A future Pro update may let you publish a hosted season page. That will be
+        opt-in, will publish only the data shown on the page, and will be described
+        here before it ships.</li>
     </ul>
+
+    <h2>Live sharing (optional, Pro)</h2>
+    <p>
+      When you tap <em>Share live</em> on a game, DimeSheet publishes a read-only
+      scoreboard to <strong>Google Firebase Realtime Database</strong>. The published
+      data is limited to the league name, team names, score, period, team fouls,
+      timeouts, and the top scorers. Player names are <strong>off by default</strong>;
+      if you turn them on, the players' names appear on the public page.
+    </p>
+    <p>
+      Anyone with the link or 6-character code can view that page. A 4-digit PIN can
+      be required as a casual gate. The published scoreboard is publicly readable
+      until it expires <strong>24 hours</strong> after the game, after which it can no
+      longer be read. No account, email address, contact details, or location is
+      collected from you or from viewers. You can stop sharing at any time, which
+      deletes the published copy.
+    </p>
 
     <h2>Internet and permissions</h2>
     <p>
       DimeSheet works fully offline; scoring never needs a connection. An internet
-      connection is used only to complete or restore a Pro purchase. The app does not
-      use location, contacts, the camera, or the microphone.
+      connection is used to complete or restore a Pro purchase and, only when you
+      choose it, to publish or view a live scoreboard. The app does not use location,
+      contacts, the camera, or the microphone.
     </p>
 
     <h2>Third-party services</h2>
     <p>
-      DimeSheet uses <strong>Google Play Billing</strong> for payments and
+      DimeSheet uses <strong>Google Play Billing</strong> for payments,
       <strong>RevenueCat</strong> to validate purchases and manage the Pro
-      entitlement. DimeSheet does not include third-party analytics, advertising, or
-      tracking software.
+      entitlement, and <strong>Google Firebase</strong> (Realtime Database and
+      anonymous authentication) to host optional live scoreboards. DimeSheet does not
+      include third-party analytics, advertising, or tracking software.
     </p>
 
     <h2>Children</h2>
@@ -137,8 +158,9 @@
       <a href="mailto:noel.antoniooo18@gmail.com">noel.antoniooo18@gmail.com</a>.
     </p>
 
-    <p class="foot">© 2026 DimeSheet. Your league data stays on your device. Purchases
-      are processed by Google Play and validated by RevenueCat.</p>
+    <p class="foot">© 2026 DimeSheet. Your league data stays on your device unless
+      you choose to publish a live scoreboard. Purchases are processed by Google Play
+      and validated by RevenueCat.</p>
   </div>
 </body>
 </html>

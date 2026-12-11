@@ -64,11 +64,11 @@ interface Faq {
 const FAQS: Faq[] = [
   {
     q: 'Do I need internet?',
-    a: 'No. Scoring, stats, and backups work fully offline. Only Pro purchases and restoring purchases need a connection.',
+    a: 'No. Scoring, stats, and backups work fully offline. Live sharing and Pro purchases need a connection; everything else keeps working without one.',
   },
   {
     q: 'Where is my data kept?',
-    a: 'On this device. There is no account and your league is never uploaded. Pro purchases are handled by Google Play.',
+    a: 'On this device. There is no account and your league is never uploaded by default. If you use Share live (Pro), only the current scoreboard is sent to our live host — and player names only if you turn them on. Anyone with the link can view it until it expires.',
   },
   {
     q: 'Is DimeSheet free?',
@@ -76,7 +76,11 @@ const FAQS: Faq[] = [
   },
   {
     q: 'What do I get with Pro?',
-    a: 'Advanced stats, standings, multi-page season report PDFs, automatic local snapshots, and an ad-free app. Everything you need to score a game stays free.',
+    a: 'Live share, advanced stats, standings, multi-page season report PDFs, automatic local snapshots, and an ad-free app. Everything you need to score a game stays free.',
+  },
+  {
+    q: 'How do I share a live score?',
+    a: 'Open a game and tap Share live under the action buttons. Copy the link or read the 6-character code to anyone. Viewers open it in a browser — no app, no account. The link updates automatically and expires after 24 hours. Turn on Require a PIN if you want to keep it private.',
   },
   {
     q: 'How much is Pro?',
