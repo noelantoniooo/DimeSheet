@@ -5,7 +5,7 @@ import { FALLBACK_PRICES } from './purchases'
 import { usePro } from './ProProvider'
 import { ProBadge } from './ProGate'
 
-type PlanKey = 'monthly' | 'annual' | 'lifetime'
+type PlanKey = 'monthly' | 'annual'
 
 const PLAN_META: Record<
   PlanKey,
@@ -22,14 +22,9 @@ const PLAN_META: Record<
     productId: PRO_PRODUCT_IDS.annual,
     badge: 'SAVE 33%',
   },
-  lifetime: {
-    label: 'Lifetime',
-    note: 'One payment · launch offer',
-    productId: PRO_PRODUCT_IDS.lifetime,
-  },
 }
 
-const PLAN_ORDER: PlanKey[] = ['monthly', 'annual', 'lifetime']
+const PLAN_ORDER: PlanKey[] = ['monthly', 'annual']
 
 /** Global upgrade sheet. Rendered once, next to the router. */
 export function UpgradeSheet() {
@@ -72,8 +67,7 @@ export function UpgradeSheet() {
           p.product.identifier.startsWith(meta.productId),
         ) ?? null
       if (key === 'monthly') return offering.monthly ?? byProduct
-      if (key === 'annual') return offering.annual ?? byProduct
-      return offering.lifetime ?? byProduct
+      return offering.annual ?? byProduct
     }
     return PLAN_ORDER.map((key) => {
       const pkg = packageFor(key)
@@ -266,9 +260,8 @@ export function UpgradeSheet() {
 
         <p className="mt-4 border-t border-[var(--color-line)] pt-3 text-[10px] leading-relaxed text-[var(--color-muted)]">
           Subscriptions renew automatically unless cancelled at least 24 hours before
-          the end of the current period. Manage or cancel in Google Play. Lifetime
-          access is a one-time purchase. Prices shown by Google Play may vary by
-          country.
+          the end of the current period. Manage or cancel in Google Play. Prices shown
+          by Google Play may vary by country.
         </p>
       </div>
     </div>

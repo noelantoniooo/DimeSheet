@@ -35,8 +35,8 @@ EXPORT & KEEP YOUR DATA
 • One-file backup and restore to move your whole league between devices.
 
 PRIVATE BY DESIGN
-• Everything is stored on your device. No account, no sign-in, no ads, and no data
-  ever leaves your phone.
+• Your league stays on your device. No account, no sign-in, and no tracking.
+• Pro purchases are handled securely by Google Play.
 
 Whether you run a barangay league, a school tournament, or weekend runs with
 friends, DimeSheet keeps the stat sheet simple, fast, and yours.

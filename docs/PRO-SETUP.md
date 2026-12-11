@@ -115,7 +115,7 @@ internal track.
 3. Add yourself as an internal tester. On the **Testers** tab, copy the
    **Internal testing opt-in link** and open it on the phone — not the
    closed-testing link. Confirm **Settings → Apps → DimeSheet** shows the new
-   version (e.g. `1.2.0`), not the old closed-testing build.
+   version (e.g. `1.2.1`), not the old closed-testing build.
 4. Wait for Play to finish processing the release (usually minutes, sometimes a
    few hours). The release must say **Available to internal testers**; a draft
    or paused release never reaches the phone.
@@ -165,15 +165,20 @@ For each:
 > The app reads the package price from RevenueCat, so the Play price is the
 > source of truth.
 
-### 2.2 Lifetime product
+### 2.2 Lifetime product (Founding Pro only)
+
+> **Decision (Dec 2026):** Lifetime is **no longer sold**. It stays active in Play
+> only as the vehicle for Founding Pro promo codes. Do not add it to the app
+> offering or upgrade sheet. Existing lifetime/founding entitlements keep working.
 
 1. **Monetize with Play → Products → One-time products → Create one-time product**.
 2. Product ID: `dimesheet_pro_lifetime`.
 3. Name: **DimeSheet Pro — Lifetime**.
-4. Price: **₱1,490** / **$49.99** (adjust per country).
-5. Activate it.
+4. Price: **₱1,490** / **$49.99** (irrelevant while hidden — codes are free).
+5. Keep it **active** while Founding codes are outstanding; deactivating can
+   invalidate unredeemed codes.
 6. Do **not** consume the purchase in code — it is a permanent entitlement.
-7. Launch cap: unpublish it after **100 buyers or 90 days**, whichever comes first.
+7. Do not surface it in `UpgradeSheet.tsx` or the RevenueCat offering.
 
 ### 2.3 License testers
 
@@ -186,13 +191,13 @@ For each:
 
 Use Play promo codes, not a custom license server, for the handful of early buyers.
 
-1. Create the one-time product first (§2.2).
+1. Use the hidden lifetime product from §2.2.
 2. Play Console → the product → **Promo codes** (availability depends on account
    type and product state).
 3. Generate one code per founding member.
 4. Refund first, then send the code with short instructions:
-   “Install the free app → Settings → DimeSheet Pro → Upgrade → Lifetime →
-   Redeem code in Google Play.”
+   “Redeem this code in Google Play, install DimeSheet, then open
+   Settings → DimeSheet Pro → Restore purchases. Pro unlocks permanently.”
 5. If promo codes are not available on your account yet, keep the list and use a
    temporary internal build with `VITE_PRO_DEV_TOOLS=1` (Settings → developer
    override) for those devices. Migrate them to promo codes when available.
@@ -234,14 +239,16 @@ RevenueCat needs a Google service account to validate purchases.
    RevenueCat uses `subscriptionId:basePlanId` as the product identifier:
    - `dimesheet_pro_monthly:monthly`
    - `dimesheet_pro_annual:annual`
-   - `dimesheet_pro_lifetime` (one-time product — no base plan)
+   - `dimesheet_pro_lifetime` (one-time product — Founding only, not in the offering)
 2. RevenueCat → **Entitlements** → create **`pro`** (exact identifier).
-3. Attach all three products to the `pro` entitlement.
+3. Attach the monthly, annual, **and lifetime** products to the `pro` entitlement.
+   The lifetime product is not sold, but attaching it lets Founding Pro promo
+   codes unlock Pro.
 4. RevenueCat → **Offerings** → create **`default`** and mark it current.
 5. Add packages:
    - `$rc_monthly` → monthly product
    - `$rc_annual` → annual product
-   - `$rc_lifetime` → lifetime product
+   - **Do not add a lifetime package** — the app no longer offers it.
 6. Save. The app reads `offerings.current` and prefers these package slots.
 
 > The app matches a package by the product ID **prefix before `:`**, so
@@ -395,15 +402,14 @@ keep the store listing consistent.
 
 - [ ] App switched to **Free**; real buyers refunded.
 - [ ] 12 testers opted in for 14 continuous days; production access granted.
-- [ ] Monthly, annual, and lifetime products created and active.
-- [ ] RevenueCat app connected to Play; entitlement `pro` + offering `default`.
+- [ ] Monthly and annual products created and active; lifetime kept **hidden** for Founding codes.
+- [ ] RevenueCat app connected to Play; entitlement `pro` + offering `default` (monthly/annual only).
 - [ ] `.env.local` has the public Android SDK key.
 - [ ] Test purchase, restore, reinstall, offline grace, and refund tested.
 - [ ] Internal/closed track passed.
 - [ ] Privacy policy + Data safety + ads/content rating updated.
 - [ ] Store listing and Help copy updated.
 - [ ] Founding Pro promo codes issued.
-- [ ] Lifetime product unpublished after 100 buyers or 90 days.
 - [ ] Signed AAB uploaded and rolled out.
 
 ---

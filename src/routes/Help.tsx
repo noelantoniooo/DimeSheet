@@ -1,6 +1,6 @@
 // Simple in-app help / how-to. Kept short and in plain English.
 
-export const APP_VERSION = '1.1.1'
+export const APP_VERSION = '1.2.1'
 
 interface Step {
   n: number
@@ -52,7 +52,7 @@ const STEPS: Step[] = [
   {
     n: 9,
     title: 'Back up your data',
-    body: 'Settings → Export all data saves everything to one file. Use Restore on another phone or laptop to move your whole league.',
+    body: 'Settings → Backup & restore → Export all data saves everything to one file. Use Restore on another phone or laptop to move your whole league.',
   },
 ]
 
@@ -62,34 +62,57 @@ interface Faq {
 }
 
 const FAQS: Faq[] = [
-  { q: 'Do I need internet?', a: 'No. DimeSheet works fully offline.' },
+  {
+    q: 'Do I need internet?',
+    a: 'No. Scoring, stats, and backups work fully offline. Only Pro purchases and restoring purchases need a connection.',
+  },
   {
     q: 'Where is my data kept?',
-    a: 'Only on your device. Nothing is uploaded, and there are no accounts or ads.',
+    a: 'On this device. There is no account and your league is never uploaded. Pro purchases are handled by Google Play.',
+  },
+  {
+    q: 'Is DimeSheet free?',
+    a: 'Yes. Live scoring, undo, teams and seasons, substitutions, bulk import, manual backup/restore, and CSV/PDF export are free. Pro is an optional upgrade.',
+  },
+  {
+    q: 'What do I get with Pro?',
+    a: 'Advanced stats, standings, multi-page season report PDFs, automatic local snapshots, and an ad-free app. Everything you need to score a game stays free.',
+  },
+  {
+    q: 'How much is Pro?',
+    a: 'Choose monthly or annual; annual costs less per month. Google Play shows the exact price in your country before you pay. Cancel anytime in Google Play.',
+  },
+  {
+    q: 'I paid for DimeSheet before it was free.',
+    a: 'Thank you — your purchase is honoured. Open Settings → DimeSheet Pro → Restore purchases. If it does not appear, contact support and we will sort it out.',
   },
   {
     q: 'How do I move data to another device?',
-    a: 'Settings → Export all data, then Restore that file on the other device.',
+    a: 'Settings → Backup & restore → Export all data, then Restore that file on the other device. Cloud sync is not available yet.',
+  },
+  {
+    q: 'Does Pro sync across my phone and laptop?',
+    a: 'Not yet. Each device keeps its own data, so use Export and Restore to move a league. Cloud sync is planned for a later Pro update.',
   },
   {
     q: 'What does BONUS mean?',
-    a: 'A team hit its team-foul limit for the quarter, so the other team is in the penalty. Set the limit in Settings.',
+    a: 'A team hit its team-foul limit for the quarter, so the other team is in the penalty. Set the limit in Settings → Gameplay.',
   },
   {
     q: 'A player shows OUT?',
-    a: 'They reached the foul-out limit. Change it in Settings (“Foul out at”).',
+    a: 'They reached the foul-out limit. Change it in Settings → Gameplay (“Foul out at”).',
   },
   {
     q: 'Can I show only the 5 on court?',
-    a: 'Yes. Turn on “Track who’s on the court” in Settings. Then use the Sub button during a game.',
+    a: 'Yes. Turn on “Track who’s on the court” in Settings → Gameplay. Then use the Sub button during a game.',
   },
   {
     q: 'Light or dark mode?',
-    a: 'Settings → Appearance. Choose System (follows your phone), Light, or Dark. You can also change the accent colour.',
+    a: 'Settings → General → Appearance. Choose System (follows your phone), Light, or Dark. You can also change the accent colour.',
   },
   {
     q: 'How do I start over?',
-    a: 'Settings → Reset app data erases everything. Export a backup first if you might need it.',
+    a: 'Settings → Danger zone → Reset app data erases everything. Export a backup first if you might need it.',
   },
 ]
 

@@ -1,17 +1,23 @@
 # DimeSheet — Google Play publishing
 
-Status: **Closed testing at ₱60 paid.** The immediate priority is to switch the
-listing to **Free**, refund real buyers, and finish the 12-tester / 14-day
-requirement before applying for production. See `MONETIZATION-PLAN.md` §0.1.
-Do **not** include billing or ads in the build used to unlock production.
+Status: **Free app in Closed testing**, Release 10 (`1.2.1`, versionCode 10) with
+RevenueCat billing. Blocker: **12 testers opted in for 14 continuous days**
+(4 so far). Production access is applied for only after that clock finishes.
+
+Release 10 adds grouped Settings (General / Gameplay / Backup / Danger zone),
+the Pro/FAQ copy update, and removes Lifetime from the upgrade sheet.
+
+Billing is in the closed-test build. **Lifetime is retired** — the app sells
+Monthly/Annual only; the hidden one-time product is for Founding Pro codes.
 
 ---
 
 ## Files already prepared (in this repo)
 | Item | Location |
 |---|---|
-| Signed release bundle (UPLOAD THIS) | `release/DimeSheet-release.aab` |
-| Debug APK (sideload/testing) | `release/DimeSheet-debug.apk` |
+| Signed release bundle — Release 10 / 1.2.1 (UPLOAD THIS) | `release/DimeSheet-1.2.1-closed-v10.aab` |
+| Previous signed bundle — Release 9 / 1.2.0 | `release/DimeSheet-1.2.0-internal-v9.aab` |
+| Debug APK (sideload/testing) | `release/DimeSheet-1.2.1-debug-v10.apk` |
 | Desktop app | `release/DimeSheet-win-x64.zip` |
 | Feature graphic (1024×500) | `release/DimeSheet-feature-graphic.png` |
 | App icon source (512 available) | `public/pwa-512x512.png` |
@@ -28,12 +34,14 @@ Do **not** include billing or ads in the build used to unlock production.
 - Both are git-ignored.
 
 ## Immediate actions (closed testing → production)
-- [ ] Play Console → **App pricing**: change **₱60 → Free** (one-way door).
-- [ ] Refund real paid buyers and offer **Founding Pro** later (`PRO-SETUP.md` §2.4).
-- [ ] Recruit **12 testers**, keep them opted in for **14 continuous days**.
+- [x] Play Console → **App pricing**: changed **₱60 → Free**.
+- [x] Billing build: Release 9 (`1.2.0`) uploaded to Internal and promoted to Closed; Release 10 (`1.2.1`) built and ready to upload.
+- [ ] Upload `release/DimeSheet-1.2.1-closed-v10.aab` to the **Internal** track, then promote to Closed testing.
+- [ ] Refund real paid buyers and issue **Founding Pro** promo codes (`PRO-SETUP.md` §2.4).
+- [ ] Recruit **12 testers**, keep them opted in for **14 continuous days** (4/12 so far).
 - [ ] Ship only crash/UX fixes during the clock; use Internal testing for billing work.
 - [ ] Apply for production access; publish the free build.
-- [ ] Then follow `PRO-SETUP.md` for Pro products, RevenueCat, and ads.
+- [ ] Set up RevenueCat → Play RTDN so refunds revoke Pro automatically.
 
 ## Before you submit (store assets)
 - [ ] Make the **privacy policy public**: open the published URL → **Share** menu → publish.

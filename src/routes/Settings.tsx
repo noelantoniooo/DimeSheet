@@ -18,6 +18,13 @@ import { describePlan, PRO_FEATURES } from '../features/pro/entitlements'
 import { ProBadge } from '../features/pro/ProGate'
 import { usePro } from '../features/pro/ProProvider'
 
+const SECTIONS = [
+  { id: 'general', label: 'General' },
+  { id: 'gameplay', label: 'Gameplay' },
+  { id: 'backup', label: 'Backup' },
+  { id: 'danger', label: 'Reset' },
+] as const
+
 // Downscale an uploaded logo to keep the stored data URL (and the DB) small.
 function fileToDataUrl(file: File, max = 256): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -69,6 +76,24 @@ export function Settings() {
 
       <ProCard />
 
+      <nav className="flex flex-wrap gap-1.5" aria-label="Settings sections">
+        {SECTIONS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() =>
+              document
+                .getElementById(s.id)
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            className="rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
+          >
+            {s.label}
+          </button>
+        ))}
+      </nav>
+
+      <Section id="general" title="General" hint="League identity and how the app looks.">
       {/* Branding */}
       <Card title="Branding">
         <Field label="League / organization name">
@@ -180,7 +205,9 @@ export function Settings() {
           color.
         </p>
       </Card>
+      </Section>
 
+      <Section id="gameplay" title="Gameplay" hint="Defaults for every new game — always overridable per game.">
       {/* Default rules */}
       <Card title="Default game rules">
         <p className="text-xs text-[var(--color-muted)]">
@@ -233,9 +260,15 @@ export function Settings() {
           </span>
         </label>
       </Card>
+      </Section>
 
-      <BackupCard />
-      <DangerZone />
+      <Section id="backup" title="Backup & restore" hint="Keep a copy of the league or move it to another device.">
+        <BackupCard />
+      </Section>
+
+      <Section id="danger" title="Danger zone" hint="Irreversible actions. Export a backup first.">
+        <DangerZone />
+      </Section>
     </section>
   )
 }
@@ -501,6 +534,32 @@ function BackupCard() {
         )}
       </div>
     </Card>
+  )
+}
+
+function Section({
+  id,
+  title,
+  hint,
+  children,
+}: {
+  id: string
+  title: string
+  hint?: string
+  children: React.ReactNode
+}) {
+  return (
+    <section id={id} className="flex scroll-mt-4 flex-col gap-3">
+      <div className="border-t border-[var(--color-line)] pt-4">
+        <h2 className="text-sm font-extrabold uppercase tracking-wide">
+          {title}
+        </h2>
+        {hint && (
+          <p className="mt-0.5 text-xs text-[var(--color-muted)]">{hint}</p>
+        )}
+      </div>
+      {children}
+    </section>
   )
 }
 

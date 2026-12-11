@@ -38,8 +38,8 @@ See all builds on the [**Releases**](https://github.com/noelantoniooo/DimeSheet/
 - **Bulk import** teams & players from a CSV template.
 - **Light / dark theme** that follows your system setting; configurable accent, logo,
   and default rules.
-- **Private by design** — everything is stored on your device. No account, no ads,
-  no tracking, and nothing ever leaves your phone.
+- **Private by design** — your league stays on your device. No account, no tracking,
+  and no data is uploaded. Pro purchases are handled by Google Play.
 
 ## 📸 Screenshots
 

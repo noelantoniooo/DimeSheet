@@ -22,8 +22,9 @@
 
 1. **Launch free.** Do not launch paid-upfront. A paid utility app with no trial, no reviews,
    and no ad reach is the slowest possible start.
-2. **Sell Pro as a subscription with a lifetime launch option.** Free core scoring; Pro for
-   league organizers, presentation, and advanced stats.
+2. **Sell Pro as a subscription (monthly or annual).** Free core scoring; Pro for
+   league organizers, presentation, and advanced stats. The lifetime launch tier is
+   **retired** (Dec 2026); the product stays hidden in Play only for Founding Pro.
 3. **Do not paywall backup/restore.** Data portability is the trust feature of an
    offline-only app. Locking it looks like holding data hostage and will generate 1-star
    reviews. Keep manual backup/restore **free**; sell **automatic snapshots, cloud backup, and
@@ -52,7 +53,7 @@
 | CSV **and PDF** export | Local auto-snapshots + restore points |
 | League branding (logo + custom accent) | Cloud backup / cross-device sync (later) |
 | **Manual JSON backup & restore** | Ad-free, early access, Pro badge |
-| Light/dark theme, custom rules, substitutions, bulk import | Founding Lifetime (one-time, for early paid testers) |
+| Light/dark theme, custom rules, substitutions, bulk import | Founding Pro (existing paid testers — not sold) |
 | Ads (light, non-personalized) | — |
 
 > **Why PDF/branding stay free:** you chose the value-add paywall. Current features are not
@@ -194,7 +195,8 @@ convenience*. The free app must be genuinely useful on its own, or retention and
 | **Free + light ads + Pro** | Reach + upsell + ad-removal incentive | Privacy rewrite, complexity | **Recommended** |
 | Donation / tip jar | No gating | Unreliable | No |
 
-**Recommendation:** Free + light ads + Pro subscription, with **lifetime** launch offer.
+**Recommendation:** Free + light ads + Pro subscription (monthly/annual). The public
+**lifetime** tier is retired; keep the product hidden for Founding Pro grants.
 Position Pro as "run your league like a pro" — not "pay to unlock your own data."
 
 ---
@@ -350,21 +352,25 @@ committing to more placements.
 | Free | Acquisition | Ads, core scoring, CSV + PDF, branding, bulk import, manual backup |
 | **Pro Monthly** | Low commitment | Anchor price |
 | **Pro Annual** | Default / best value | 30–40% cheaper than monthly; pre-selected |
-| **Pro Lifetime** | Launch offer / early supporters | Limited window; 3–4× annual |
 | **Founding Pro** | Existing ₱60 buyers | Permanent Pro, no recurring charge; not sold publicly |
 | School/League | Later | Multi-admin, invoice, seats; needs accounts |
 
+> **Retired:** the public **Pro Lifetime** tier (Dec 2026). The Play one-time product
+> `dimesheet_pro_lifetime` stays active but hidden, solely to deliver Founding Pro
+> promo codes. Existing lifetime entitlements keep working.
+
 ### 7.2 Suggested launch pricing (validate, don't treat as final)
 
-| Market | Monthly | Annual | Lifetime (launch) |
-|---|---|---|---|
-| Philippines | ₱99 | ₱799 | ₱1,490 |
-| Global (USD) | $2.99 | $19.99 | $49.99 |
+| Market | Monthly | Annual |
+|---|---|---|
+| Philippines | ₱99 | ₱799 |
+| Global (USD) | $2.99 | $19.99 |
 
 - Use Play **country-specific pricing**; don't force USD on PH.
 - 7-day free trial on annual (and maybe monthly). Play handles conversion emails.
 - Intro offer: first year discounted for early adopters.
-- Lifetime: cap it ("first 500" or "until v2") so it doesn't cannibalize subscriptions.
+- Do **not** sell a lifetime tier — it caps recurring revenue and creates permanent support
+  obligations. Retired at ₱1,490 / $49.99.
 - Show annual as default with "save X%" copy.
 - Include "Manage subscription" deep link to Play and a "Restore purchases" button.
 
@@ -385,12 +391,14 @@ accounts when cloud sync lands.
 already paid. It is not a special Play concept.
 
 **Recommended Play setup**
-- Create a **non-consumable one-time product** named e.g. `DimeSheet Pro — Founding Lifetime`
-  (not a subscription; Play subscriptions recur).
+- Use the existing hidden one-time product `dimesheet_pro_lifetime` (display name
+  “DimeSheet Pro — Lifetime”). It is not sold in the app; it exists only to carry
+  Founding Pro promo codes.
 - Issue **promo codes** to the paid testers after refunding them. They redeem once; the app’s
   purchase/restore check unlocks Pro permanently.
 - Verify promo-code availability in Play Console for your app/track. If codes are not available
   yet, use the fallback below and migrate later.
+- Keep the product **active** until outstanding codes are redeemed.
 
 **Fallback for a handful of people**
 - Issue a **manual license key** (reuse the desktop activation-key pattern) entered in Settings.
@@ -570,13 +578,13 @@ or data-processing terms stop making sense. The adapter boundary means only
 - [x] Confirm Play status: **closed testing at ₱60**
 - [x] Target audience: **13+**
 - [x] Launch gate set: **value-add only**; backup free
-- [x] Pricing approved; **lifetime cap TBD**
+- [x] Pricing approved; **lifetime capped (later retired)**
 - [x] Ads: **light, non-personalized**
 - [x] Billing: **RevenueCat behind adapter**; play-billing-compatible SDK stack
 - [x] Desktop: **separate license**
 - [x] Cloud sync: **later**
 - [x] Decisions recorded in §13 + Decision log
-- [x] Lifetime cap: **first 100 buyers or 90 days, whichever comes first**
+- [x] Lifetime: **retired Dec 2026; product kept hidden for Founding Pro codes**
 
 **Exit:** decisions recorded; no code yet.
 
@@ -601,7 +609,7 @@ Billing wiring is in place but disabled until the RevenueCat API key is set.
 > Keep the billing build on an internal track until then.
 
 - [ ] Create Play subscription products + base plans + trial
-- [ ] Create **Founding Lifetime one-time product** + promo codes (§7.4)
+- [ ] Create hidden **Founding Pro one-time product** + promo codes (§7.4)
 - [ ] Integrate billing plugin/SDK
 - [ ] Purchase, restore, manage-subscription links
 - [ ] Cache + offline grace + expiry handling
@@ -689,7 +697,7 @@ analytics only if the privacy policy covers it; don't add a heavyweight tracker 
 3. Paywall copy: "Run your league like a pro" vs "Unlock advanced stats"
 4. PDF as Pro vs one free PDF per season
 5. Banner on Home only vs Home + Season
-6. Lifetime price/limit
+6. Annual price anchoring (12× monthly) vs. flat discount
 7. Later: gate substitutions or bulk import
 
 ---
@@ -723,8 +731,8 @@ analytics only if the privacy policy covers it; don't add a heavyweight tracker 
 | 4 | Launch gate set | Value-add only / also gate existing | **Value-add only** | **Value-add only** |
 | 5 | Ads | None / Light / Aggressive | **Light, non-personalized** | **Light, non-personalized** |
 | 6 | Billing | RevenueCat / Direct Play / Backend | **RevenueCat (adapter)** | **RevenueCat 14.2.0 + Capacitor 8** |
-| 7 | Pricing | PH/global numbers | See §7.2 | **Approved: ₱99/₱799/₱1,490; $2.99/$19.99/$49.99** |
-| 8 | Lifetime offer | Yes/No, cap | **Yes, capped** | **Yes — first 100 buyers or 90 days** |
+| 7 | Pricing | PH/global numbers | See §7.2 | **Subscriptions: ₱99/₱799; $2.99/$19.99** |
+| 8 | Lifetime offer | Yes/No, cap | **No** | **No — retired Dec 2026; hidden for Founding Pro codes** |
 | 9 | Desktop model | Separate license / Accounts / Free | **Separate license** | **Separate license** |
 | 10 | Cloud sync in v1? | Yes / Later | **Later** | **Later** |
 | 11 | Gate substitutions? | Now / Later / Never | **Later** | **Free at launch** |
@@ -750,6 +758,8 @@ analytics only if the privacy policy covers it; don't add a heavyweight tracker 
 | 2026-12-04 | **Switch billing to RevenueCat**; upgrade to Capacitor 8.6.3 + `@revenuecat/purchases-capacitor` 14.2.0 | RevenueCat handles receipts/restore/entitlements; the new stack bundles Play Billing 9.1.0, which Play still accepts. The Capacitor 5-compatible SDK only bundled Billing 6.2.1. | Noel |
 | 2026-12-04 | Lifetime cap = **first 100 buyers or 90 days**, whichever comes first | Creates launch urgency without permanently cannibalizing subscriptions | Noel |
 | 2026-12-04 | Desktop = separate one-time license; cloud sync = later | Fastest v1; avoids accounts/backend | Noel |
+| 2026-12-11 | **Retire the public Lifetime tier.** Keep `dimesheet_pro_lifetime` active but hidden in Play, and attached to the `pro` entitlement, only for Founding Pro promo codes | Lifetime caps recurring revenue and adds permanent support obligations; the tester base is too small to justify it. Hidden-but-active preserves unredeemed Founding codes and existing buyers | Noel |
+| 2026-12-11 | **Next online Pro feature: live share scoreboard + hosted season page**, then cloud sync | Read-only sharing is high-impact, low-risk (no merge conflicts), and every shared link markets the app. Cloud sync remains the bigger later build | Noel |
 
 ---
 
