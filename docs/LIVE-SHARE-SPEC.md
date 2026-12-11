@@ -289,7 +289,30 @@ Total: roughly **5–7 focused days**, plus Play review for the update.
 4. **Show player names default.** Recommend off; opt-in per share.
 5. **Season auto-republish.** Recommend manual + a “behind” banner for v1.
 
-## 10. Later (not v1)
+## 10. Cost at launch
+
+| Item | Free option | Paid option |
+|---|---|---|
+| Backend (Postgres + Realtime + RPCs) | **Supabase Free — $0** | Supabase Pro — **$25/mo** |
+| Viewer hosting | Vercel / Netlify / Cloudflare Pages free subdomain | Custom domain (~$10–15/yr) |
+| Domain | `dimesheet.vercel.app`, `dimesheet.pages.dev`, etc. | `.app` ≈ **$8–14 first year**, ≈ **$14–23/yr renewal** |
+| Supabase custom domain | **Not needed** — the viewer lives on the static host | $10/mo add-on (skip it) |
+
+**Supabase Free includes:** 500 MB database, 5 GB egress, 2M Realtime messages/month,
+200 concurrent Realtime connections, 500k Edge Function calls, 50k MAU, 2 projects.
+DimeSheet's payloads are ~4 KB and updates are throttled to one per 4 seconds, so a
+full game with 50 viewers is well inside the free tier.
+
+**Caveat:** free projects **pause after 1 week without activity**. A weekly league can
+sit idle between game days. Options: unpause manually before games, run a daily
+keep-alive ping, or upgrade to Pro ($25/mo) once there is revenue. Pro also removes
+pausing and raises egress to 250 GB and Realtime connections to 500.
+
+**Launch total: $0/month** with a free hosting subdomain. A branded `.app` domain is
+the only optional recurring cost, and Supabase's own custom-domain add-on is not
+needed because the public pages are served by the static host, not Supabase.
+
+## 11. Later (not v1)
 
 - OBS/browser-source score bug for Facebook streams.
 - Post-game recap image (can ship without a backend).
